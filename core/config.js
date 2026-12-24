@@ -1,0 +1,57 @@
+// App-wide constants. Change values here rather than inside modules.
+
+export const FINGERS = Object.freeze(['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']);
+export const FINGER_COUNT = FINGERS.length;
+
+/** Bluetooth IDs. Must match RehabGlove.ino. */
+export const BLE_UUID = Object.freeze({
+  service: '6e1d0001-8c3a-4b7e-9f2a-3c5d7e9a1b20',
+  fingerData: '6e1d0002-8c3a-4b7e-9f2a-3c5d7e9a1b20',
+  command: '6e1d0003-8c3a-4b7e-9f2a-3c5d7e9a1b20',
+  status: '6e1d0004-8c3a-4b7e-9f2a-3c5d7e9a1b20',
+});
+
+/** Glove modes. `code` is the letter sent in the MODE: command. */
+export const MODES = Object.freeze({
+  assist: Object.freeze({ id: 'assist', name: 'Assist', code: 'A', gloveHelps: true }),
+  passive: Object.freeze({ id: 'passive', name: 'Passive', code: 'P', gloveHelps: true }),
+  active: Object.freeze({ id: 'active', name: 'On my own', code: 'R', gloveHelps: false }),
+});
+
+/** One repetition = these phases in order (seconds). */
+export const PHASES = Object.freeze([
+  Object.freeze({ name: 'close', duration: 2.6 }),
+  Object.freeze({ name: 'hold', duration: 1.2 }),
+  Object.freeze({ name: 'open', duration: 2.4 }),
+  Object.freeze({ name: 'rest', duration: 1.0 }),
+]);
+
+export const SAFETY = Object.freeze({
+  maxBendPercent: 90, // the glove never pulls a finger past this
+});
+
+export const TIMING = Object.freeze({
+  tickMs: 50, // app loop
+  pingMs: 500, // keep-alive to the glove's watchdog
+  targetSendMs: 150, // how often targets are sent during an exercise
+  gloveViewRefreshTicks: 4,
+});
+
+export const REPS = Object.freeze({ min: 3, max: 30, default: 10 });
+
+export const PROJECTION = Object.freeze({
+  defaultGoal: 80,
+  minGoal: 30,
+  maxGoal: 100,
+  minSessionsForCurve: 3,
+  minSessionsForEstimate: 7,
+  maxDaysAhead: 365,
+});
+
+export const STORAGE_KEYS = Object.freeze({
+  sessions: 'rg_sessions',
+  profile: 'rg_profile',
+  showExamples: 'rg_showEx',
+});
+
+export const DEFAULT_PROFILE = Object.freeze({ name: 'Demo patient', hand: 'right', goal: PROJECTION.defaultGoal });

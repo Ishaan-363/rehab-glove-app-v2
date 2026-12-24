@@ -1,0 +1,122 @@
+# Rehab Glove App: Architecture
+
+The app is split so the same logic serves the web app now and the iOS app later.
+**Everything that decides what the app does lives in `core/`, and `core/` never touches the browser.**
+Each platform only adds a thin shell: adapters for its hardware and storage, and screens that draw.
+
+```mermaid
+flowchart TB
+  subgraph Platform["Platform shell (one per platform)"]
+    direction LR
+    Screens["Screens<br/>web/components (HTML/SVG)<br/>iOS: SwiftUI or same web UI"]
+    Shell["Shell<br/>web/WebApp.js<br/>iOS: AppDelegate / view controllers"]
+    Adapters["Adapters<br/>web/adapters<br/>ios/capacitor"]
+  end
+  subgraph Core["core/ (shared, no browser code)"]
+    direction LR
+    VM["View models<br/>screen-ready data"]
+    Orchestration["AppCore + AccountCore<br/>app behaviour, events"]
+    Domain["Domain<br/>glove protocol, exercises,<br/>recovery math, storage, sync"]
+    Ports["Ports<br/>KeyValueStore, BleTransport,<br/>cloud client"]
+  end
+  Screens -->|taps| Shell
+  Shell -->|calls methods| Orchestration
+  Orchestration -->|events| Shell
+  Shell -->|state| VM
+  VM -->|display data| Screens
+  Orchestration --> Domain
+  Domain --> Ports
+  Adapters -.implements.-> Ports
+```
+
+## The rule that makes reuse work
+1. **Core decides, platforms draw.** No text, number formatting or calculation is done in a screen. Screens draw a view model.
+2. **The core reaches the outside only through ports** (`core/ports.js`): storage, Bluetooth, the cloud client, and a clock tick. A test (`tests/core.test.js`) fails if anyone uses `document`, `window`, `navigator`, `localStorage` or `location` in `core/`.
+3. **Platforms import only `core/index.js`.** It's the single public API, so internal files can be reorganised without breaking a platform.
+4. **Small, commented functions.** Every function and method has a one-line comment saying what it does, and none is longer than 20 lines. Pure helpers (curve fit steps, chart sizing, summary maths, account text) are exported so `tests/helpers.test.js` can test each one alone.
+
+## Folder map
+
+| Folder | What's inside | Reused on iOS? |
+|---|---|---|
+| `core/AppCore.js` | App behaviour: glove choice, exercise run, summary, calibration, profile. Emits events. | **Yes**, as is (Capacitor/React Native) or as the spec for a Swift port |
+| `core/AccountCore.js` | Sign-in and cloud sync behaviour. Emits `user` when a different person signs in or out; `createRehabCore` then calls `AppCore.resetForUser()` so nothing carries over between people | Yes |
+| `core/ports.js` | Platform plug-in interfaces + in-memory test versions | Yes (the contract each platform implements) |
+| `core/glove/` | Glove protocol (packets, commands), simulated glove, Bluetooth glove | Yes |
+| `core/domain/` | Exercise catalogue and the exercise session engine | Yes |
+| `core/analytics/` | Session summary, recovery curve fit and projection, progress queries | Yes |
+| `core/data/` | Saved sessions, profile, settings, example data, education cards | Yes |
+| `core/sync/` | Supabase (Postgres) client wrapper and offline-first sync | Yes |
+| `core/viewmodels/` | Screen-ready data: text, percentages, chart points in real units | Yes |
+| `core/strings.js` | User-facing messages shared by all platforms | Yes |
+| `web/adapters/` | localStorage store, Web Bluetooth transport | No (web only) |
+| `web/components/` | HTML/SVG screens that draw view models | Only with the Capacitor route |
+| `web/WebApp.js`, `web/main.js` | Web shell: wires components to the core | Only with the Capacitor route |
+| `ios/` | iOS plan and the Capacitor Bluetooth adapter | — |
+| `fixtures/` | Shared test vectors (JSON) for checking a port matches | Yes |
+| `supabase/schema.sql` | Database tables and security rules | Yes, same database |
+
+## Reusable components
+
+**Ports (implement once per platform)**
+
+| Port | Web | iOS (Capacitor) | iOS (native Swift) |
+|---|---|---|---|
+| `KeyValueStore` | `LocalStorageStore` | `LocalStorageStore` (web view storage) | `UserDefaults` |
+| `BleTransport` | `WebBluetoothTransport` | `CapacitorBleTransport` | CoreBluetooth `CBCentralManager` |
+| Cloud client | supabase-js from CDN | supabase-js from npm | `supabase-swift` |
+| Clock tick | `setInterval` | `setInterval` | `Timer` / `CADisplayLink` |
+
+**View models (one per screen area)**
+
+| View model | Feeds | iOS SwiftUI equivalent |
+|---|---|---|
+| `headerViewModel(glove, profile)` | header pills, patient line | top bar |
+| `liveFingersViewModel(reading, session)` | five live bars | `HStack` of bars |
+| `setupViewModel`, `runningViewModel`, `summaryViewModel` | exercise setup, running, summary | exercise screens |
+| `progressViewModel(service, {finger, goal})` | tiles, chips, both charts, projection, history | Swift Charts + list |
+| `gloveStatusViewModel`, `calibrationViewModel`, `readingsViewModel` | Glove tab | settings-style form |
+| `accountViewModel(snapshot)` | Account tab, sync pill | account screen |
+| `loginViewModel(snapshot)` | Sign-in screen shown before the app (locked, form, notice, on-device option) | sign-in screen |
+
+Chart view models are in **real units** (days and percent), not pixels, so SVG and Swift Charts can both draw them.
+
+**Events from AppCore**
+
+`glove`, `calibration`, `session` (start/update/end), `summary`, `profile`, `progress`, `notice`, `bluetoothHelp`, `tick`.
+A platform listens, builds the view model, and redraws. Taps call `startExercise`, `stopExercise`, `saveSummary`,
+`discardSummary`, `useSource`, `connectGlove`, `calibrate`, `resetGloveFlags`, `updateProfile`, `setShowExamples`.
+
+## Starting the core on any platform
+```js
+import { createRehabCore } from './core/index.js';
+const core = createRehabCore({
+  store: myKeyValueStore,          // web: new LocalStorageStore()
+  bleTransport: myBleTransport,    // web: new WebBluetoothTransport()
+  cloud: { url, anonKey, createClient, emailRedirectTo },
+});
+core.app.on('summary', (s) => /* draw summaryViewModel(s) */ null);
+core.app.start('demo');
+setInterval(() => core.app.tick(Date.now()), 50);
+```
+
+## Testing
+`npm test` runs 29 tests in Node with no browser: domain logic, cloud sync against an in-memory database,
+AppCore driving a fake Bluetooth glove, every view model, and the no-browser-code rule.
+`node tools/make-fixtures.mjs` writes `fixtures/*.json`, so a Swift port can prove it decodes packets and
+fits recovery curves exactly like this code.
+
+## Sign-in and per-person data
+
+The app opens on a sign-in screen (`web/components/LoginView.js`, drawn from `loginViewModel`) and
+stays hidden until someone signs in. Everything a person creates is kept under their account:
+
+| Data | On the device | In the database |
+|---|---|---|
+| Sessions (recovery records) | `rg_sessions:<user id>` | `sessions` table, `user_id` + row-level security |
+| Profile (name, hand, goal) | `rg_profile:<user id>` | `profiles` table, `user_id` + row-level security |
+
+A new account starts from the default profile; it never takes over another person's profile or
+sessions. When the person changes, any running exercise or unsaved summary is dropped. Signing out
+first sends any profile edit that is still waiting, then returns to the sign-in screen.
+Before Supabase is set up, the sign-in screen explains this and offers **Use on this device**.

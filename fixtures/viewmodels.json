@@ -1,0 +1,57 @@
+{
+  "summaryInput": {
+    "exercise": "fist",
+    "mode": "assist",
+    "reps": 3,
+    "durationSec": 75,
+    "activeRange": [
+      50,
+      60,
+      null,
+      70,
+      80
+    ],
+    "assistPct": [
+      10,
+      0,
+      null,
+      5,
+      5
+    ],
+    "independence": null
+  },
+  "summaryViewModel": {
+    "title": "Full fist · Assist",
+    "repsText": "3",
+    "timeText": "1:15",
+    "averageText": "65%",
+    "rows": [
+      {
+        "finger": "Thumb",
+        "rangeText": "50%",
+        "helpText": "10%"
+      },
+      {
+        "finger": "Index",
+        "rangeText": "60%",
+        "helpText": "0%"
+      },
+      {
+        "finger": "Middle",
+        "rangeText": "–",
+        "helpText": "–"
+      },
+      {
+        "finger": "Ring",
+        "rangeText": "70%",
+        "helpText": "5%"
+      },
+      {
+        "finger": "Pinky",
+        "rangeText": "80%",
+        "helpText": "5%"
+      }
+    ],
+    "note": "Active range is the furthest each finger bent from the patient’s own effort."
+  }
+}

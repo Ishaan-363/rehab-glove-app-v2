@@ -1,0 +1,50 @@
+// Converts between the app's session objects and rows in the Postgres "sessions" table.
+// Pure functions, so they can be tested without a database.
+
+/** Rounds values to whole numbers, keeping missing ones as null. */
+const toIntArray = (values) => values.map((v) => (v == null ? null : Math.round(v)));
+
+/** App session to a database row for this user. */
+export function sessionToRow(session, userId) {
+  return {
+    user_id: userId,
+    client_id: session.id,
+    recorded_at: session.date,
+    exercise: session.exercise,
+    mode: session.mode,
+    reps: session.reps,
+    duration_sec: Math.round(session.durationSec ?? 0),
+    active_range: toIntArray(session.activeRange),
+    assist_pct: toIntArray(session.assistPct),
+    independence: session.independence == null ? null : Math.round(session.independence),
+    stopped_early: !!session.stoppedEarly,
+  };
+}
+
+/** Database row back to an app session (marked as synced). */
+export function rowToSession(row) {
+  return {
+    id: row.client_id,
+    date: new Date(row.recorded_at).toISOString(),
+    exercise: row.exercise,
+    mode: row.mode,
+    reps: row.reps,
+    durationSec: row.duration_sec,
+    activeRange: row.active_range,
+    assistPct: row.assist_pct,
+    independence: row.independence,
+    stoppedEarly: row.stopped_early,
+    example: false,
+    synced: true,
+  };
+}
+
+/** Profile to a database row for this user. */
+export function profileToRow(profile, userId) {
+  return { user_id: userId, display_name: profile.name, hand: profile.hand, goal: profile.goal, updated_at: new Date().toISOString() };
+}
+
+/** Database row back to a profile. */
+export function rowToProfile(row) {
+  return { name: row.display_name ?? '', hand: row.hand, goal: row.goal };
+}

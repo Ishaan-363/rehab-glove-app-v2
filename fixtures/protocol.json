@@ -1,0 +1,53 @@
+{
+  "fingerPacket": {
+    "hex": "0a141e2832050a0f1419b00414057805dc05ff0f",
+    "decoded": {
+      "bend": [
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "patient": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "raw": [
+        1200,
+        1300,
+        1400,
+        1500,
+        4095
+      ]
+    }
+  },
+  "statusPacket": {
+    "hex": "ff020105",
+    "decoded": {
+      "battery": null,
+      "gloveMode": 2,
+      "estop": true,
+      "stallMask": 5
+    }
+  },
+  "commands": {
+    "targets": {
+      "input": [
+        10.4,
+        120,
+        -3,
+        50,
+        0
+      ],
+      "output": "T:10,100,0,50,0"
+    },
+    "assist": "MODE:A",
+    "stop": "STOP",
+    "calibrateOpen": "CAL:OPEN",
+    "ping": "PING"
+  }
+}

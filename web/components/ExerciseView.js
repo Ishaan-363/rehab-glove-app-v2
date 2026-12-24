@@ -1,0 +1,112 @@
+import { REPS, setupViewModel } from '../../core/index.js';
+import { checkedValue, elements, escapeHtml, View } from './dom.js';
+
+/** Keeps the rep count within the allowed range. */
+const clampReps = (n) => Math.max(REPS.min, Math.min(REPS.max, n));
+
+/**
+ * Exercise panel: setup form, running screen, summary. Draws the exercise view models.
+ * Events: 'start' ({exerciseId, modeId, repsPerSet}), 'stop', 'save', 'discard'
+ */
+export class ExerciseView extends View {
+  #reps = REPS.default;
+  #preferredMode = 'assist';
+
+  /** Finds the panel's elements, listens for taps, and draws the setup form. */
+  constructor() {
+    super();
+    this.el = elements({
+      idle: 'vIdle', run: 'vRun', summary: 'vSum',
+      exercise: 'exSel', hint: 'exHint', repOut: 'repOut', repNote: 'repNote', repDown: 'repDown', repUp: 'repUp', start: 'startBtn',
+      runLabel: 'runLabel', prompt: 'prompt', phaseFill: 'phaseFill', runTime: 'runTime', runMode: 'runMode', runReps: 'runReps', stop: 'stopBtn',
+      sumTitle: 'sumTitle', sumReps: 'sumReps', sumTime: 'sumTime', sumAvg: 'sumAvg', sumTable: 'sumTable', sumNote: 'sumInd',
+      save: 'saveBtn', discard: 'discardBtn',
+    });
+    this.modeInputs = [...document.querySelectorAll('input[name="mode"]')];
+    this.#listenToSetupForm();
+    this.#listenToButtons();
+    this.#renderSetup();
+  }
+
+  /** Redraws the form when the exercise, mode or rep count changes. */
+  #listenToSetupForm() {
+    this.el.exercise.addEventListener('change', () => this.#renderSetup());
+    this.modeInputs.forEach((input) => input.addEventListener('change', () => {
+      if (!input.disabled) this.#preferredMode = input.value;
+    }));
+    this.el.repDown.addEventListener('click', () => this.#changeReps(-1));
+    this.el.repUp.addEventListener('click', () => this.#changeReps(+1));
+  }
+
+  /** Turns Start, Stop, Save and Discard taps into events for the app. */
+  #listenToButtons() {
+    this.el.start.addEventListener('click', () => this.emit('start', this.#selection()));
+    this.el.stop.addEventListener('click', () => this.emit('stop'));
+    this.el.save.addEventListener('click', () => this.emit('save'));
+    this.el.discard.addEventListener('click', () => this.emit('discard'));
+  }
+
+  /** The exercise, mode and reps currently chosen in the form. */
+  #selection() {
+    return { exerciseId: this.el.exercise.value, modeId: checkedValue('mode'), repsPerSet: this.#reps };
+  }
+
+  /** Adds or removes one rep, within the allowed range, and redraws the form. */
+  #changeReps(delta) {
+    this.#reps = clampReps(this.#reps + delta);
+    this.#renderSetup();
+  }
+
+  /** Draws the setup form from setupViewModel: hint, reps, and which modes can be picked. */
+  #renderSetup() {
+    const vm = setupViewModel({ exerciseId: this.el.exercise.value, reps: this.#reps, preferredMode: this.#preferredMode });
+    this.el.hint.textContent = vm.hint;
+    this.el.repOut.textContent = vm.reps;
+    this.el.repNote.textContent = vm.repNote;
+    for (const input of this.modeInputs) {
+      const m = vm.modes.find((x) => x.id === input.value);
+      input.disabled = m.disabled;
+      input.checked = m.selected;
+    }
+  }
+
+  /** Shows one pane: 'idle', 'run' or 'summary'. */
+  #show(pane) {
+    this.el.idle.hidden = pane !== 'idle';
+    this.el.run.hidden = pane !== 'run';
+    this.el.summary.hidden = pane !== 'summary';
+  }
+
+  /** Shows the setup form. */
+  showIdle() { this.#show('idle'); }
+
+  /** @param vm runningViewModel(session) */
+  showRunning(vm) { this.#show('run'); this.updateRunning(vm); }
+
+  /** Updates the rep label, prompt, mode and rep count. */
+  updateRunning(vm) {
+    this.el.runLabel.textContent = vm.label;
+    this.el.prompt.textContent = vm.prompt;
+    this.el.runMode.textContent = vm.modeName;
+    this.el.runReps.textContent = vm.repsDone;
+    this.updateProgress(vm);
+  }
+
+  /** Updates the phase bar and the timer. */
+  updateProgress(vm) {
+    this.el.phaseFill.style.width = `${(vm.progress * 100).toFixed(1)}%`;
+    this.el.runTime.textContent = vm.timeText;
+  }
+
+  /** @param vm summaryViewModel(summary) */
+  showSummary(vm) {
+    this.#show('summary');
+    this.el.sumTitle.textContent = vm.title;
+    this.el.sumReps.textContent = vm.repsText;
+    this.el.sumTime.textContent = vm.timeText;
+    this.el.sumAvg.textContent = vm.averageText;
+    this.el.sumTable.innerHTML = '<tr><th>Finger</th><th class="n">Active range</th><th class="n">Glove help</th></tr>'
+      + vm.rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.rangeText}</td><td class="n">${r.helpText}</td></tr>`).join('');
+    this.el.sumNote.textContent = vm.note;
+  }
+}

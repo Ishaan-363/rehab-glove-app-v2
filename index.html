@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rehab Glove Companion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<!-- Supabase client for the cloud database (optional: the app works without it) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script type="module" src="web/main.js"></script>
+</head>
+<body class="locked">
+<!-- ============ SIGN IN (shown until someone signs in) ============ -->
+<section class="login" id="loginScreen" aria-labelledby="loginTitle">
+  <div class="panel login-card">
+    <div class="brand login-brand">
+      <svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--patient)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="brand-text"><h1 id="loginTitle">Rehab Glove</h1><div class="who">Recovery tracking for the rehab glove</div></div>
+    </div>
+    <p class="hint">Sign in to see your exercises and recovery. Each account keeps its own sessions, recovery chart and profile.</p>
+
+    <p class="hint" id="loginChecking" role="status">Checking for a saved sign-in…</p>
+    <div class="help" id="loginNotice" hidden></div>
+
+    <form class="acct-form" id="loginForm" hidden novalidate>
+      <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" autocomplete="email" required></div>
+      <div class="field"><label for="loginPass">Password</label><input type="password" id="loginPass" autocomplete="current-password" minlength="6" required>
+        <p class="hint">At least 6 characters.</p></div>
+      <p class="acct-error" id="loginError" role="alert" hidden></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="loginSignIn">Sign in</button>
+        <button class="btn ghost" type="button" id="loginSignUp">Create account</button>
+      </div>
+    </form>
+
+    <button class="btn primary" type="button" id="loginOnDevice" hidden>Use on this device</button>
+  </div>
+</section>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--patient)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="brand-text"><h1>Rehab Glove</h1><div class="who" id="whoLine">Demo patient · right hand</div></div>
+    </div>
+    <span class="pill on" id="connPill"><span class="dot"></span><span id="connText">Demo glove</span></span>
+    <span class="pill" id="syncPill" title="Where your sessions are saved"><span class="dot"></span><span id="syncText">On this device</span></span>
+    <span class="pill" id="battPill" title="Glove battery"><span class="mono" id="battText">87%</span></span>
+  </div>
+  <nav class="wrap tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="live" aria-selected="true" id="t-live">Exercise</button>
+    <button class="tab" role="tab" data-tab="progress" aria-selected="false" id="t-progress">Progress</button>
+    <button class="tab" role="tab" data-tab="learn" aria-selected="false" id="t-learn">Learn</button>
+    <button class="tab" role="tab" data-tab="glove" aria-selected="false" id="t-glove">Glove</button>
+    <button class="tab" role="tab" data-tab="account" aria-selected="false" id="t-account">Account</button>
+  </nav>
+</header>
+
+<main class="wrap">
+<!-- ============ EXERCISE ============ -->
+<section id="tab-live" role="tabpanel">
+  <div class="note" id="demoNote"><b>Demo glove.</b> Finger readings are simulated so you can try every feature. Connect the real glove on the Glove tab.</div>
+  <div class="live-grid">
+    <div class="panel">
+      <div class="hand-wrap">
+        <svg class="hand-svg" id="handSvg" viewBox="0 -8 300 350" role="img" aria-label="Glove diagram showing how far each finger is bent"></svg>
+        <div>
+          <p class="eyebrow bars-label">Finger bend, % of calibrated range</p>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw sw-patient"></i>Patient's own movement</span>
+        <span><i class="sw sw-assist"></i>Help from the glove</span>
+        <span><i class="sw dash"></i>Target</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- idle -->
+      <div class="ctl" id="vIdle">
+        <h2>Start an exercise</h2>
+        <div class="field">
+          <label for="exSel">Exercise</label>
+          <select id="exSel">
+            <option value="fist">Full fist: close and open the whole hand</option>
+            <option value="finger">Finger by finger: one finger at a time</option>
+            <option value="pinch">Pinch: thumb to index finger</option>
+            <option value="range">Active range test: no help from the glove</option>
+          </select>
+          <p class="hint" id="exHint"></p>
+        </div>
+        <div class="field">
+          <span class="lbl" id="modeLbl">Glove mode</span>
+          <div class="seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="m-assist" value="assist" checked><label for="m-assist"><b>Assist</b><small>Helps only if you get stuck</small></label>
+            <input type="radio" name="mode" id="m-passive" value="passive"><label for="m-passive"><b>Passive</b><small>Glove moves your fingers</small></label>
+            <input type="radio" name="mode" id="m-active" value="active"><label for="m-active"><b>On my own</b><small>Glove only measures</small></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="repLbl">Repetitions</span>
+          <div class="stepper" aria-labelledby="repLbl">
+            <button type="button" id="repDown" aria-label="Fewer repetitions">−</button>
+            <output id="repOut">10</output>
+            <button type="button" id="repUp" aria-label="More repetitions">+</button>
+            <span class="hint" id="repNote"></span>
+          </div>
+        </div>
+        <button class="btn primary big" id="startBtn">Start exercise</button>
+      </div>
+
+      <!-- running -->
+      <div class="ctl" id="vRun" hidden>
+        <p class="eyebrow" id="runLabel">Rep 1 of 10</p>
+        <p class="prompt" id="prompt" aria-live="polite">Close your hand slowly</p>
+        <div class="phasebar"><span id="phaseFill"></span></div>
+        <div class="runstats">
+          <div class="stat"><div class="k">Time</div><div class="v" id="runTime">0:00</div></div>
+          <div class="stat"><div class="k">Mode</div><div class="v v-text" id="runMode">Assist</div></div>
+          <div class="stat"><div class="k">Reps done</div><div class="v" id="runReps">0</div></div>
+        </div>
+        <button class="btn stop" id="stopBtn">STOP</button>
+        <p class="hint">Stop releases the strings slowly so the springs open the hand.</p>
+      </div>
+
+      <!-- summary -->
+      <div class="ctl" id="vSum" hidden>
+        <div><p class="eyebrow">Session complete</p><h2 id="sumTitle">Full fist · Assist</h2></div>
+        <div class="runstats">
+          <div class="stat"><div class="k">Reps</div><div class="v" id="sumReps">10</div></div>
+          <div class="stat"><div class="k">Time</div><div class="v" id="sumTime">1:12</div></div>
+          <div class="stat"><div class="k">Avg active range</div><div class="v" id="sumAvg">58%</div></div>
+        </div>
+        <div class="tscroll"><table id="sumTable"></table></div>
+        <p class="hint" id="sumInd"></p>
+        <div class="btnrow">
+          <button class="btn primary" id="saveBtn">Save to progress</button>
+          <button class="btn ghost" id="discardBtn">Discard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section id="tab-progress" role="tabpanel" hidden>
+  <div class="note" id="exNote"><b>Example history.</b> The first sessions shown are sample data for the demo. Sessions you save are added after them.
+    <label class="note-toggle"><input type="checkbox" id="showEx" checked> Show example sessions</label></div>
+  <div class="tiles">
+    <div class="panel tile"><p class="eyebrow">Latest active range</p><p class="v" id="tLatest">–</p><p class="hint">Average across fingers, patient's own movement</p></div>
+    <div class="panel tile"><p class="eyebrow">Change since first session</p><p class="v" id="tChange">–</p><p class="hint" id="tChangeHint">Percentage points</p></div>
+    <div class="panel tile"><p class="eyebrow">Sessions logged</p><p class="v" id="tCount">–</p><p class="hint" id="tSpan">–</p></div>
+  </div>
+  <div class="panel">
+    <div class="chart-head">
+      <div><h2>Active range of motion</h2><p class="hint">How far the patient bends each finger without help</p></div>
+      <div class="goalbox"><label for="goalIn">Goal</label><input type="number" id="goalIn" min="30" max="100" step="5" value="80"><span>%</span></div>
+    </div>
+    <div class="chips" id="fChips" role="group" aria-label="Choose a finger"></div>
+    <div class="chart-scroll"><svg class="chart" id="romChart" viewBox="0 0 680 280" role="img" aria-label="Active range of motion over time with projected trend"></svg></div>
+    <div class="proj" id="projBox"></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <h2>Help needed from the glove</h2>
+      <p class="hint">Share of each movement finished by the glove. Lower is better.</p>
+      <svg class="chart" id="asChart" viewBox="0 0 420 200" role="img" aria-label="Glove assistance per session"></svg>
+    </div>
+    <div class="panel">
+      <h2>Recent sessions</h2>
+      <div class="tscroll"><table id="histTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<section id="tab-learn" role="tabpanel" hidden>
+  <div><h2>About hand rehab</h2><p class="hint section-sub">Short reads for patients and families. Follow the plan from your therapist or doctor.</p></div>
+  <div class="cards" id="cards"></div>
+  <p class="foot">Educational information only, not medical advice. The recovery estimate in this app is a projection of past glove data, not a medical prognosis.</p>
+</section>
+
+<!-- ============ GLOVE ============ -->
+<section id="tab-glove" role="tabpanel" hidden>
+  <div class="gl-grid">
+    <div class="panel">
+      <h2>Connection</h2>
+      <div class="seg two" role="radiogroup" aria-label="Data source">
+        <input type="radio" name="src" id="s-demo" value="demo" checked><label for="s-demo"><b>Demo glove</b><small>Simulated readings</small></label>
+        <input type="radio" name="src" id="s-ble" value="ble"><label for="s-ble"><b>Real glove</b><small>ESP32-C6 over Bluetooth</small></label>
+      </div>
+      <button class="btn primary" id="connectBtn" hidden>Connect glove</button>
+      <div class="help" id="bleHelp" hidden></div>
+      <dl class="kv">
+        <dt>Status</dt><dd id="kvStatus">Demo glove running</dd>
+        <dt>Battery</dt><dd id="kvBatt" class="num">87%</dd>
+        <dt>Emergency stop</dt><dd id="kvEstop">Not pressed</dd>
+        <dt>Stalled fingers</dt><dd id="kvStall">None</dd>
+      </dl>
+      <button class="btn ghost" id="resetBtn">Clear stop and stall flags</button>
+    </div>
+
+    <div class="panel">
+      <h2>Calibrate</h2>
+      <p class="hint">Do this at the start of each session so 0% is the relaxed open hand and 100% is a comfortable fist for this person.</p>
+      <ol class="steps">
+        <li id="cal1"><span class="n">1</span><span>Relax the hand fully open</span><button class="btn ghost" id="calOpen">Record</button></li>
+        <li id="cal2"><span class="n">2</span><span>Make a gentle, comfortable fist</span><button class="btn ghost" id="calFist">Record</button></li>
+      </ol>
+      <p class="hint" id="calNote">Not calibrated this session.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Sensor readings</h2>
+      <div class="tscroll"><table id="rawTable"></table></div>
+    </div>
+
+    <div class="panel">
+      <h2>Patient profile</h2>
+      <div class="field"><label for="pName">Name shown in the app</label><input type="text" id="pName" autocomplete="off"></div>
+      <div class="field"><span class="lbl" id="handLbl">Hand wearing the glove</span>
+        <div class="seg two" role="radiogroup" aria-labelledby="handLbl">
+          <input type="radio" name="hand" id="h-right" value="right" checked><label for="h-right"><b>Right hand</b></label>
+          <input type="radio" name="hand" id="h-left" value="left"><label for="h-left"><b>Left hand</b></label>
+        </div>
+      </div>
+      <p class="hint">Saved on this device, and in your account when you are signed in.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Bluetooth protocol</h2>
+    <p class="hint">The ESP32 firmware must use these IDs and byte layouts.</p>
+    <pre id="protoPre"></pre>
+  </div>
+</section>
+
+<!-- ============ ACCOUNT ============ -->
+<section id="tab-account" role="tabpanel" hidden>
+  <div class="gl-grid">
+    <div class="panel">
+      <h2>Cloud backup</h2>
+      <p class="hint" id="acctIntro">Your sessions and recovery records are saved under your account in a secure database, so they are backed up and can be opened on other devices. Each account only sees its own sessions.</p>
+
+      <div class="help" id="acctNotice" hidden></div>
+
+      <div id="acctSignedIn" hidden>
+        <dl class="kv">
+          <dt>Signed in as</dt><dd id="acctWho">–</dd>
+          <dt>Sync</dt><dd id="acctSync">–</dd>
+          <dt>Waiting to upload</dt><dd id="acctPending" class="num">0</dd>
+          <dt>Last synced</dt><dd id="acctLast">–</dd>
+        </dl>
+        <p class="acct-error" id="acctSyncError" role="alert" hidden></p>
+        <div class="btnrow">
+          <button class="btn primary" type="button" id="acctSyncNow">Sync now</button>
+          <button class="btn ghost" type="button" id="acctSignOut">Sign out</button>
+        </div>
+        <div class="help" id="acctMoveBox" hidden>
+          <p id="acctMoveText"></p>
+          <button class="btn ghost" type="button" id="acctMove">Add them to this account</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>About your data</h2>
+      <ul class="acct-list">
+        <li>Sessions are always saved on this device first, so the app works without internet. They upload when you are signed in and online.</li>
+        <li>Use a participant ID such as <b>P1</b> as the name on the Glove tab, not a real name.</li>
+        <li>The database stores dates, exercises and finger measurements. It does not store video, audio or location.</li>
+        <li>Signing out returns to the sign-in screen and keeps the account's sessions safe in the database. They come back when you sign in again.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>
