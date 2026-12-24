@@ -1,10 +1,3 @@
-// Supabase connection settings.
-// Leave these empty to run the app with on-device storage only.
-// Fill them in from Supabase: Project Settings -> API (see SUPABASE_SETUP.md).
-//
-// The "anon public" key is meant to be in web pages. It is safe here because the
-// database's row-level security only lets each signed-in user reach their own rows.
-// Never put the "service_role" key in this file.
-
-export const SUPABASE_URL = '';        // e.g. 'https://abcdefghijkl.supabase.co'
-export const SUPABASE_ANON_KEY = '';   // the long "anon public" key
+// Supabase project settings (the anon key is meant to be public; never put the service_role key here)
+export const SUPABASE_URL = 'https://zceskuwuxdcvpbmdiwyp.supabase.co';
+export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjZXNrdXd1eGRjdnBibWRpd3lwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMjk4NzMsImV4cCI6MjExMzcwNTg3M30.DykYD0i8F76ojT1-H7FhOtg4fGA-kv9GH33bDLPMsWk';
