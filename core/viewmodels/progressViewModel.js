@@ -1,5 +1,5 @@
 import { FINGERS, PROJECTION } from '../config.js';
-import { EXERCISES } from '../domain/exercises.js';
+import { exerciseName } from '../domain/exercises.js';
 import { average } from '../util.js';
 import { DASH, percentText, plural, shortDateText } from './format.js';
 
@@ -13,8 +13,8 @@ export const fingerLabel = (finger) => {
 export function projectionMessage(p, who) {
   switch (p.status) {
     case 'few':
-      return { headline: `Need ${plural(p.needed, 'more session')} for an estimate.`,
-        detail: `The projection appears after ${PROJECTION.minSessionsForEstimate} sessions so it rests on a real trend.` };
+      return { headline: `Need ${plural(p.needed, 'more open-hand check')} for an estimate.`,
+        detail: `The estimate appears after ${PROJECTION.minSessionsForEstimate} open-hand checks so it rests on a real trend. Each finished exercise adds one.` };
     case 'reached':
       return { headline: `Goal reached for ${who}.`, detail: 'Consider setting a higher goal with the therapist.' };
     case 'plateau':
@@ -23,8 +23,8 @@ export function projectionMessage(p, who) {
     case 'far':
       return { headline: `Progress for ${who} is slow at the current pace.`, detail: 'The trend is too flat to give a useful date.' };
     default:
-      return { headline: `At the current pace, ${who} reaches ${p.goal}% in about ${plural(p.weeksLeft, 'week')}.`,
-        detail: `Projected from ${p.sessions} sessions with a curve that levels off over time. This is a trend estimate, not a medical prediction.` };
+      return { headline: `At the current pace, ${who} opens to ${p.goal}% in about ${plural(p.weeksLeft, 'week')}.`,
+        detail: `Line of best fit through ${p.sessions} open-hand checks, using a curve that levels off over time. It gets more accurate with every check. This is a trend estimate, not a medical prediction.` };
   }
 }
 
@@ -68,7 +68,7 @@ export function rangeChartModel(p) {
     fit: p.curve ? sampleCurve(p.curve, 0, p.lastDay) : [],
     projection: showProjection ? sampleCurve(p.curve, p.lastDay, tMax) : [],
     goalMarker: p.status === 'eta' ? { t: p.dayGoal, y: p.goal } : null,
-    emptyText: p.points.length ? null : 'No sessions yet for this finger',
+    emptyText: p.points.length ? null : 'No open-hand checks yet. Finish an exercise to add the first point.',
   };
 }
 
@@ -101,8 +101,8 @@ export function fingerChipsViewModel(finger) {
 export function historyRowViewModel(s) {
   return {
     date: shortDateText(s.date),
-    exercise: EXERCISES[s.exercise].name,
-    range: percentText(average(s.activeRange)),
+    exercise: exerciseName(s.exercise),
+    range: s.handOpening ? percentText(average(s.handOpening)) : DASH,
     help: s.mode === 'active' ? DASH : percentText(average(s.assistPct)),
     tag: s.example ? 'Example' : 'Saved',
   };
@@ -112,7 +112,7 @@ export function historyRowViewModel(s) {
  * Everything on the Progress screen.
  * @param service  ProgressService
  * @param finger   'avg' or 0..4
- * @param goal     target active range %
+ * @param goal     target hand opening %
  */
 export function progressViewModel(service, { finger = 'avg', goal }) {
   const projection = service.projection(finger, goal);

@@ -14,7 +14,7 @@ export const LEARN_CARDS = Object.freeze([
   {
     tag: 'Common changes',
     title: 'Tight or stiff fingers',
-    body: 'Muscles can become stiff after a stroke (spasticity), often pulling the fingers into a fist. Slow, gentle movement into the open position helps. The glove’s springs return the fingers to open after each rep.',
+    body: 'Muscles can become stiff after a stroke (spasticity), often pulling the fingers into a fist. Slow, gentle movement into the open position helps. The glove’s motors help pull the fingers open, and the springs on the palm side let them close again after each rep.',
   },
   {
     tag: 'Practice',
@@ -24,12 +24,12 @@ export const LEARN_CARDS = Object.freeze([
   {
     tag: 'Practice',
     title: 'What the numbers mean',
-    body: 'Active range is how far each finger bends on its own. Glove help is how much of each movement the glove finished. Over time, the teal share should grow and the amber share should shrink.',
+    body: 'Every exercise ends with an open-hand check: the motors turn off, you make a loose fist, then open as wide as you can, three times. The widest opening is your recovery number, and the Progress chart draws a line of best fit through these checks. Glove help is how much of each movement the glove finished; it should shrink over time.',
   },
   {
     tag: 'Safety',
     title: 'When to stop',
-    body: 'Stop and tell your therapist or doctor about pain, numbness or tingling that gets worse, swelling, or red or sore skin under the glove. Press STOP at any time; the strings release and the hand opens.',
+    body: 'Stop and tell your therapist or doctor about pain, numbness or tingling that gets worse, swelling, or red or sore skin under the glove. Press STOP at any time; the motors turn off and the strings let out, so the fingers relax back.',
     warning: true,
   },
   {

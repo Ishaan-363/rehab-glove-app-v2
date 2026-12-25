@@ -36,8 +36,8 @@ The schema turns on **row-level security**: the database itself only lets each s
 4. Upload the changed files to your GitHub repository (**Add file → Upload files**), and wait a minute for GitHub Pages to update.
 
 ## 5. Try it
-1. Open your app, go to the **Account** tab and click **Create account** (use the email and a password).
-2. Sign in. The pill at the top says **Backed up** once your sessions are synced.
+1. Open your app. The sign-in screen now shows an email and password form. Type an email and a password and click **Create account**.
+2. Click **Sign in**. The pill at the top says **Backed up** once your sessions are synced.
 3. Save a session, then check **Table Editor → sessions** in Supabase: a new row appears.
 
 ## Privacy and your IRB
@@ -51,4 +51,6 @@ The schema turns on **row-level security**: the database itself only lets each s
 | Sign-in screen says *Cloud backup is not set up yet* (and only shows **Use on this device**) | The URL or key in `web/config/cloudConfig.js` is empty, or the updated file isn't on GitHub yet. |
 | *Can't reach the cloud database from here* | No internet, or the page was opened as a file. Use your GitHub Pages link or `localhost`. |
 | *Confirm your email first* | Click the link in the confirmation email, or turn off **Confirm email** while testing. |
+| *permission denied for table sessions* | The tables have no access granted (newer Supabase projects don't add it automatically). Run the latest `supabase/schema.sql` again; its last lines grant access to signed-in users. |
+| *Could not find the 'hand_opening' column* | Your database is from before the open-hand check. Run this once in the SQL Editor: `alter table public.sessions add column if not exists hand_opening smallint[];` |
 | Pill says **Sync failed** | Read the message on the Account tab. Sessions stay safe on the device; click **Sync now** when it's fixed. A message about *row-level security* usually means the schema wasn't run. |

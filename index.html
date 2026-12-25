@@ -68,7 +68,7 @@
       <div class="hand-wrap">
         <svg class="hand-svg" id="handSvg" viewBox="0 -8 300 350" role="img" aria-label="Glove diagram showing how far each finger is bent"></svg>
         <div>
-          <p class="eyebrow bars-label">Finger bend, % of calibrated range</p>
+          <p class="eyebrow bars-label">Finger opening, % of calibrated range</p>
           <div class="bars" id="bars"></div>
         </div>
       </div>
@@ -86,10 +86,9 @@
         <div class="field">
           <label for="exSel">Exercise</label>
           <select id="exSel">
-            <option value="fist">Full fist: close and open the whole hand</option>
-            <option value="finger">Finger by finger: one finger at a time</option>
-            <option value="pinch">Pinch: thumb to index finger</option>
-            <option value="range">Active range test: no help from the glove</option>
+            <option value="open">Open hand: open and relax the whole hand</option>
+            <option value="lift">Finger by finger: straighten one finger at a time</option>
+            <option value="thumb">Thumb out: move the thumb away from the palm</option>
           </select>
           <p class="hint" id="exHint"></p>
         </div>
@@ -123,8 +122,9 @@
           <div class="stat"><div class="k">Mode</div><div class="v v-text" id="runMode">Assist</div></div>
           <div class="stat"><div class="k">Reps done</div><div class="v" id="runReps">0</div></div>
         </div>
+        <button class="btn primary" id="checkContinueBtn" hidden>Continue</button>
         <button class="btn stop" id="stopBtn">STOP</button>
-        <p class="hint">Stop releases the strings slowly so the springs open the hand.</p>
+        <p class="hint">Stop turns the motors off and lets the strings out, so the fingers relax back.</p>
       </div>
 
       <!-- summary -->
@@ -133,7 +133,7 @@
         <div class="runstats">
           <div class="stat"><div class="k">Reps</div><div class="v" id="sumReps">10</div></div>
           <div class="stat"><div class="k">Time</div><div class="v" id="sumTime">1:12</div></div>
-          <div class="stat"><div class="k">Avg active range</div><div class="v" id="sumAvg">58%</div></div>
+          <div class="stat"><div class="k">Hand opening</div><div class="v" id="sumAvg">58%</div></div>
         </div>
         <div class="tscroll"><table id="sumTable"></table></div>
         <p class="hint" id="sumInd"></p>
@@ -151,17 +151,17 @@
   <div class="note" id="exNote"><b>Example history.</b> The first sessions shown are sample data for the demo. Sessions you save are added after them.
     <label class="note-toggle"><input type="checkbox" id="showEx" checked> Show example sessions</label></div>
   <div class="tiles">
-    <div class="panel tile"><p class="eyebrow">Latest active range</p><p class="v" id="tLatest">–</p><p class="hint">Average across fingers, patient's own movement</p></div>
-    <div class="panel tile"><p class="eyebrow">Change since first session</p><p class="v" id="tChange">–</p><p class="hint" id="tChangeHint">Percentage points</p></div>
+    <div class="panel tile"><p class="eyebrow">Latest hand opening</p><p class="v" id="tLatest">–</p><p class="hint">Average across fingers, from the open-hand check</p></div>
+    <div class="panel tile"><p class="eyebrow">Change since first check</p><p class="v" id="tChange">–</p><p class="hint" id="tChangeHint">Percentage points of hand opening</p></div>
     <div class="panel tile"><p class="eyebrow">Sessions logged</p><p class="v" id="tCount">–</p><p class="hint" id="tSpan">–</p></div>
   </div>
   <div class="panel">
     <div class="chart-head">
-      <div><h2>Active range of motion</h2><p class="hint">How far the patient bends each finger without help</p></div>
+      <div><h2>Hand opening</h2><p class="hint">How wide the patient opens each finger without help, measured by the open-hand check at the end of every exercise. The line of best fit and the estimate use only these checks.</p></div>
       <div class="goalbox"><label for="goalIn">Goal</label><input type="number" id="goalIn" min="30" max="100" step="5" value="80"><span>%</span></div>
     </div>
     <div class="chips" id="fChips" role="group" aria-label="Choose a finger"></div>
-    <div class="chart-scroll"><svg class="chart" id="romChart" viewBox="0 0 680 280" role="img" aria-label="Active range of motion over time with projected trend"></svg></div>
+    <div class="chart-scroll"><svg class="chart" id="romChart" viewBox="0 0 680 280" role="img" aria-label="Hand opening over time with line of best fit and projected trend"></svg></div>
     <div class="proj" id="projBox"></div>
   </div>
   <div class="two-col">
@@ -206,9 +206,9 @@
 
     <div class="panel">
       <h2>Calibrate</h2>
-      <p class="hint">Do this at the start of each session so 0% is the relaxed open hand and 100% is a comfortable fist for this person.</p>
+      <p class="hint">Do this at the start of each session so fully open and a comfortable fist are set for this person. Use the same positions every time so recovery numbers can be compared.</p>
       <ol class="steps">
-        <li id="cal1"><span class="n">1</span><span>Relax the hand fully open</span><button class="btn ghost" id="calOpen">Record</button></li>
+        <li id="cal1"><span class="n">1</span><span>Gently hold the fingers fully open (help them if needed, never force)</span><button class="btn ghost" id="calOpen">Record</button></li>
         <li id="cal2"><span class="n">2</span><span>Make a gentle, comfortable fist</span><button class="btn ghost" id="calFist">Record</button></li>
       </ol>
       <p class="hint" id="calNote">Not calibrated this session.</p>

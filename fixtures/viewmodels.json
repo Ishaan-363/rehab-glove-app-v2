@@ -21,37 +21,42 @@
     "independence": null
   },
   "summaryViewModel": {
-    "title": "Full fist · Assist",
+    "title": "Full fist (earlier glove) · Assist",
     "repsText": "3",
     "timeText": "1:15",
-    "averageText": "65%",
+    "averageText": "–",
     "rows": [
       {
         "finger": "Thumb",
+        "openingText": "–",
         "rangeText": "50%",
         "helpText": "10%"
       },
       {
         "finger": "Index",
+        "openingText": "–",
         "rangeText": "60%",
         "helpText": "0%"
       },
       {
         "finger": "Middle",
+        "openingText": "–",
         "rangeText": "–",
         "helpText": "–"
       },
       {
         "finger": "Ring",
+        "openingText": "–",
         "rangeText": "70%",
         "helpText": "5%"
       },
       {
         "finger": "Pinky",
+        "openingText": "–",
         "rangeText": "80%",
         "helpText": "5%"
       }
     ],
-    "note": "Active range is the furthest each finger bent from the patient’s own effort."
+    "note": "The open-hand check wasn’t finished, so this session won’t add a point to the recovery chart."
   }
 }

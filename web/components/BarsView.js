@@ -1,7 +1,7 @@
 import { FINGERS } from '../../core/index.js';
 import { byId } from './dom.js';
 
-/** Five live bars. Draws liveFingersViewModel(): teal = own bend, amber = glove help, dashed = target. */
+/** Five live bars of opening %. Draws liveFingersViewModel(): teal = own opening, amber = extra opening from the glove, dashed = target. */
 export class BarsView {
   #rows = [];
 
@@ -14,7 +14,7 @@ export class BarsView {
     this.#rows = FINGERS.map((_, i) => ({ bar: byId(`bar${i}`), value: byId(`bv${i}`), own: byId(`bp${i}`), help: byId(`ba${i}`), target: byId(`bt${i}`) }));
   }
 
-  /** Draws each finger's own bend, glove help, target line and focus. */
+  /** Draws each finger's own opening, glove help, target line and focus. */
   render(fingers) {
     fingers.forEach((f, i) => {
       const row = this.#rows[i];

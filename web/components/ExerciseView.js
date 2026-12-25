@@ -6,7 +6,7 @@ const clampReps = (n) => Math.max(REPS.min, Math.min(REPS.max, n));
 
 /**
  * Exercise panel: setup form, running screen, summary. Draws the exercise view models.
- * Events: 'start' ({exerciseId, modeId, repsPerSet}), 'stop', 'save', 'discard'
+ * Events: 'continueCheck', 'start' ({exerciseId, modeId, repsPerSet}), 'stop', 'save', 'discard'
  */
 export class ExerciseView extends View {
   #reps = REPS.default;
@@ -19,6 +19,7 @@ export class ExerciseView extends View {
       idle: 'vIdle', run: 'vRun', summary: 'vSum',
       exercise: 'exSel', hint: 'exHint', repOut: 'repOut', repNote: 'repNote', repDown: 'repDown', repUp: 'repUp', start: 'startBtn',
       runLabel: 'runLabel', prompt: 'prompt', phaseFill: 'phaseFill', runTime: 'runTime', runMode: 'runMode', runReps: 'runReps', stop: 'stopBtn',
+      continueCheck: 'checkContinueBtn',
       sumTitle: 'sumTitle', sumReps: 'sumReps', sumTime: 'sumTime', sumAvg: 'sumAvg', sumTable: 'sumTable', sumNote: 'sumInd',
       save: 'saveBtn', discard: 'discardBtn',
     });
@@ -38,10 +39,11 @@ export class ExerciseView extends View {
     this.el.repUp.addEventListener('click', () => this.#changeReps(+1));
   }
 
-  /** Turns Start, Stop, Save and Discard taps into events for the app. */
+  /** Turns Start, Stop, Continue, Save and Discard taps into events for the app. */
   #listenToButtons() {
     this.el.start.addEventListener('click', () => this.emit('start', this.#selection()));
     this.el.stop.addEventListener('click', () => this.emit('stop'));
+    this.el.continueCheck.addEventListener('click', () => this.emit('continueCheck'));
     this.el.save.addEventListener('click', () => this.emit('save'));
     this.el.discard.addEventListener('click', () => this.emit('discard'));
   }
@@ -83,12 +85,13 @@ export class ExerciseView extends View {
   /** @param vm runningViewModel(session) */
   showRunning(vm) { this.#show('run'); this.updateRunning(vm); }
 
-  /** Updates the rep label, prompt, mode and rep count. */
+  /** Updates the rep label, prompt, mode, rep count and the Continue button of the open-hand check. */
   updateRunning(vm) {
     this.el.runLabel.textContent = vm.label;
     this.el.prompt.textContent = vm.prompt;
     this.el.runMode.textContent = vm.modeName;
     this.el.runReps.textContent = vm.repsDone;
+    this.el.continueCheck.hidden = !vm.showContinue;
     this.updateProgress(vm);
   }
 
@@ -105,8 +108,8 @@ export class ExerciseView extends View {
     this.el.sumReps.textContent = vm.repsText;
     this.el.sumTime.textContent = vm.timeText;
     this.el.sumAvg.textContent = vm.averageText;
-    this.el.sumTable.innerHTML = '<tr><th>Finger</th><th class="n">Active range</th><th class="n">Glove help</th></tr>'
-      + vm.rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.rangeText}</td><td class="n">${r.helpText}</td></tr>`).join('');
+    this.el.sumTable.innerHTML = '<tr><th>Finger</th><th class="n">Hand opening</th><th class="n">Own opening</th><th class="n">Glove help</th></tr>'
+      + vm.rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.openingText}</td><td class="n">${r.rangeText}</td><td class="n">${r.helpText}</td></tr>`).join('');
     this.el.sumNote.textContent = vm.note;
   }
 }

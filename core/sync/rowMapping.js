@@ -18,6 +18,7 @@ export function sessionToRow(session, userId) {
     assist_pct: toIntArray(session.assistPct),
     independence: session.independence == null ? null : Math.round(session.independence),
     stopped_early: !!session.stoppedEarly,
+    hand_opening: session.handOpening ? toIntArray(session.handOpening) : null,
   };
 }
 
@@ -34,6 +35,7 @@ export function rowToSession(row) {
     assistPct: row.assist_pct,
     independence: row.independence,
     stoppedEarly: row.stopped_early,
+    handOpening: row.hand_opening ?? null,
     example: false,
     synced: true,
   };
