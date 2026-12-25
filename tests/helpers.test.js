@@ -18,11 +18,11 @@ test('approach moves part way toward the goal, and never past it', () => {
   assert.equal(approach(80, 20, 0, 1), 80);
 });
 
-test('isStuck is true late in the close phase and during hold', () => {
-  assert.equal(isStuck({ phase: 'close', phaseTime: 0.5 }), false);
-  assert.equal(isStuck({ phase: 'close', phaseTime: 1.5 }), true);
+test('isStuck is true late in the opening phase and during hold', () => {
+  assert.equal(isStuck({ phase: 'open', phaseTime: 0.5 }), false);
+  assert.equal(isStuck({ phase: 'open', phaseTime: 1.5 }), true);
   assert.equal(isStuck({ phase: 'hold', phaseTime: 0 }), true);
-  assert.equal(isStuck({ phase: 'open', phaseTime: 3 }), false);
+  assert.equal(isStuck({ phase: 'close', phaseTime: 3 }), false);
 });
 
 // ---------------------------------------------------------------- example history
@@ -40,7 +40,7 @@ test('exampleAssist falls from about 70% toward 22%', () => {
 });
 
 // ---------------------------------------------------------------- session summary
-const rep = (focus, peakBend, peakOwn) => ({ focus, peakBend, peakOwn });
+const rep = (focus, lowestBend, lowestOwn) => ({ focus, lowestBend, lowestOwn });
 
 test('repsForFinger keeps only the reps that worked that finger', () => {
   const session = {
@@ -51,14 +51,14 @@ test('repsForFinger keeps only the reps that worked that finger', () => {
   assert.equal(repsForFinger(session, 4).length, 0);
 });
 
-test('activeRange is the best own-effort peak, or null with no reps', () => {
-  const reps = [rep(0, [90], [40.4]), rep(0, [90], [55.6])];
+test('activeRange is the furthest own opening (100 - lowest own bend), or null with no reps', () => {
+  const reps = [rep(0, [10], [59.6]), rep(0, [10], [44.4])];
   assert.equal(activeRange(reps, 0), 56);
   assert.equal(activeRange([], 0), null);
 });
 
-test('assistPercent is the average share the glove finished', () => {
-  const reps = [rep(0, [100], [50]), rep(0, [100], [70])];   // glove did 50% and 30%
+test('assistPercent is the average share of the opening the glove did', () => {
+  const reps = [rep(0, [0], [50]), rep(0, [0], [30])];   // fully open; patient opened 50% and 70% alone
   assert.equal(assistPercent(reps, 0, true), 40);
   assert.equal(assistPercent(reps, 0, false), 0);
   assert.equal(assistPercent([], 0, true), null);
@@ -126,8 +126,8 @@ test('fingerChipsViewModel marks only the chosen chip', () => {
   assert.deepEqual(chips.filter((c) => c.selected).map((c) => c.value), [2]);
 });
 
-test('historyRowViewModel shows a dash for help in active-range sessions', () => {
-  const row = historyRowViewModel({ date: '2026-11-01T12:00:00Z', exercise: 'range', mode: 'active', activeRange: [50, 60, 70, 80, 90], assistPct: [0, 0, 0, 0, 0] });
+test('historyRowViewModel shows the hand opening, and a dash for help in active-range sessions', () => {
+  const row = historyRowViewModel({ date: '2026-11-01T12:00:00Z', exercise: 'open', mode: 'active', activeRange: [50, 60, 70, 80, 90], assistPct: [0, 0, 0, 0, 0], handOpening: [60, 70, 80, 70, 70] });
   assert.equal(row.range, '70%');
   assert.equal(row.help, '–');
   assert.equal(row.tag, 'Saved');

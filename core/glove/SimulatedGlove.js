@@ -2,13 +2,17 @@ import { FINGER_COUNT } from '../config.js';
 import { clamp, zeros } from '../util.js';
 import { GloveSource } from './GloveSource.js';
 
+/** Where the simulated hand rests: the palm-side springs (and stiffness after a stroke) keep it mostly closed. */
+const REST_BEND = 78;
+
 /**
- * Demo glove: a simulated patient who can bend each finger part of the way
- * (`ability`), with the glove filling the gap in Assist and Passive modes.
- * Produces readings in the same shape as the real glove.
+ * Demo glove: a simulated patient whose hand rests closed and who can open each finger part of
+ * the way (`openAbility`: 0.7 = opens to 70%). The glove's motors pull the fingers further open in
+ * Assist (once the patient is stuck) and Passive modes. Readings have the same shape as the real
+ * glove: bend % (0 open, 100 fist), the patient's own bend, and raw sensor values.
  */
 export class SimulatedGlove extends GloveSource {
-  #ownBend = zeros(FINGER_COUNT).map(() => 2);
+  #ownBend = zeros(FINGER_COUNT).fill(REST_BEND);
   #assist = zeros(FINGER_COUNT);
   #clock = 0;
   #calibration = {
@@ -18,9 +22,9 @@ export class SimulatedGlove extends GloveSource {
 
   // Default ability matches where the example history ends (about 6 weeks in),
   // so a demo session saved today fits the example trend.
-  constructor({ ability = [0.76, 0.82, 0.8, 0.68, 0.61], random = Math.random } = {}) {
+  constructor({ openAbility = [0.75, 0.82, 0.79, 0.69, 0.62], random = Math.random } = {}) {
     super('demo');
-    this.ability = ability;
+    this.openAbility = openAbility;
     this.random = random;
   }
 
@@ -56,30 +60,34 @@ export class SimulatedGlove extends GloveSource {
     this.#drainBattery();
   }
 
-  /** Updates one finger: the patient's own bend, the glove's help, and the sensor readings. */
+  /** Updates one finger: the patient's own bend, the glove's opening help, and the sensor readings. */
   #moveFinger(i, dt, exercise) {
-    const target = exercise ? exercise.targets[i] : 0;
+    const target = exercise ? exercise.targets[i] : REST_BEND;
     this.#ownBend[i] = approach(this.#ownBend[i], this.#ownGoal(i, target, exercise), dt, 0.6);
     const assistSeconds = exercise?.mode === 'passive' ? 0.25 : 0.35;
     this.#assist[i] = approach(this.#assist[i], this.#assistGoal(i, target, exercise), dt, assistSeconds);
 
     const own = clamp(this.#ownBend[i] + (this.random() - 0.5) * 1.2, 0, 100);
-    const total = clamp(own + this.#assist[i], 0, 100);
+    const total = clamp(own - this.#assist[i], 0, 100);      // the motor opens the finger further
     this.reading.patient[i] = own;
     this.reading.bend[i] = total;
     this.reading.raw[i] = this.#rawReading(i, total);
   }
 
-  /** How far the patient's own muscles try to bend finger i. */
+  /** Bend the patient's own muscles reach for finger i: they open toward the target as far as they can. */
   #ownGoal(i, target, exercise) {
-    if (!exercise) return 2 + 1.5 * Math.sin(this.#clock * 1.11 + i * 1.3);   // small resting drift
-    const ability = this.ability[i] * 100;
-    return exercise.mode === 'passive' ? Math.min(target, ability * 0.3) : Math.min(target, ability);
+    const mostOpen = 100 - this.openAbility[i] * 100;
+    if (!exercise) return REST_BEND + 1.5 * Math.sin(this.#clock * 1.11 + i * 1.3);   // resting, small drift
+    if (exercise.phase === 'spread') return mostOpen;                               // open-hand check
+    if (exercise.phase === 'fist') return target;
+    if (['unhook', 'relax'].includes(exercise.phase)) return REST_BEND;
+    const reach = Math.max(target, mostOpen);
+    return exercise.mode === 'passive' ? REST_BEND - (REST_BEND - reach) * 0.3 : reach;
   }
 
-  /** How much bend the glove adds: always in Passive, only once the patient is stuck in Assist. */
+  /** How much further the glove opens the finger: always in Passive, only once the patient is stuck in Assist. */
   #assistGoal(i, target, exercise) {
-    const shortfall = Math.max(0, target - this.#ownBend[i]);
+    const shortfall = Math.max(0, this.#ownBend[i] - target);
     if (exercise?.mode === 'passive') return shortfall;
     if (exercise?.mode === 'assist' && isStuck(exercise)) return shortfall;
     return 0;
@@ -100,5 +108,5 @@ export class SimulatedGlove extends GloveSource {
 /** Move value toward goal, reaching it in about `seconds`. */
 export const approach = (value, goal, dt, seconds) => value + (goal - value) * Math.min(1, dt / seconds);
 
-/** In Assist mode the simulated patient gets stuck late in the closing phase and during the hold. */
-export const isStuck = (exercise) => (exercise.phase === 'close' && exercise.phaseTime > 1.1) || exercise.phase === 'hold';
+/** In Assist mode the simulated patient gets stuck late in the opening phase and during the hold. */
+export const isStuck = (exercise) => (exercise.phase === 'open' && exercise.phaseTime > 1.1) || exercise.phase === 'hold';

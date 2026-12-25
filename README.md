@@ -47,7 +47,7 @@ web/                        The web shell.
 ios/                        iOS plan + Capacitor Bluetooth adapter.
 fixtures/                   Shared test vectors (JSON) for checking an iOS port gives the same results.
 supabase/schema.sql         Postgres tables + row-level security.
-tests/                      57 Node tests (no browser needed); helpers.test.js tests each small helper on its own.
+tests/                      76 Node tests (no browser needed); helpers.test.js tests each small helper on its own.
 ```
 
 ## How the pieces talk
@@ -66,6 +66,7 @@ Each app tick (50 ms): the platform calls `AppCore.tick()`, the session advances
 |---|---|
 | Rep timing, safety limit, Bluetooth IDs, goal range | `core/config.js` |
 | Add or edit an exercise | `core/domain/exercises.js` |
+| The open-hand check (the recovery measurement) | `core/domain/OpenHandCheck.js`, settings in `OPEN_HAND_CHECK` in `core/config.js` |
 | How the recovery estimate works | `core/analytics/RecoveryModel.js` |
 | Education text | `core/data/learnCards.js` |
 | Support new glove hardware | a new `BleTransport` adapter (see `core/ports.js`), or a new `GloveSource` in `core/glove/` |

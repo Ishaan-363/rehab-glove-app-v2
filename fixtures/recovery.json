@@ -50,8 +50,8 @@
   "exampleSessions": [
     {
       "date": "2026-10-22T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
+      "exercise": "open",
+      "mode": "assist",
       "reps": 10,
       "durationSec": 495,
       "activeRange": [
@@ -62,404 +62,530 @@
         17
       ],
       "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
+        73,
+        69,
+        66,
+        67,
+        74
       ],
       "independence": null,
+      "handOpening": [
+        25,
+        32,
+        30,
+        23,
+        20
+      ],
       "example": true
     },
     {
       "date": "2026-10-24T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 396,
-      "activeRange": [
-        35,
-        41,
-        38,
-        30,
-        26
-      ],
-      "assistPct": [
-        68,
-        65,
-        65,
-        68,
-        64
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-10-26T20:00:00.000Z",
-      "exercise": "finger",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 323,
-      "activeRange": [
-        36,
-        47,
-        45,
-        33,
-        26
-      ],
-      "assistPct": [
-        65,
-        58,
-        61,
-        61,
-        58
-      ],
-      "independence": 44,
-      "example": true
-    },
-    {
-      "date": "2026-10-28T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 362,
-      "activeRange": [
-        45,
-        47,
-        47,
-        40,
-        30
-      ],
-      "assistPct": [
-        58,
-        56,
-        56,
-        58,
-        59
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-10-30T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
-      "reps": 10,
-      "durationSec": 399,
-      "activeRange": [
-        45,
-        56,
-        51,
-        40,
-        39
-      ],
-      "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-01T20:00:00.000Z",
-      "exercise": "pinch",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 374,
-      "activeRange": [
-        48,
-        56,
-        null,
-        null,
-        null
-      ],
-      "assistPct": [
-        53,
-        48,
-        null,
-        null,
-        null
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-04T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
-      "reps": 10,
-      "durationSec": 355,
-      "activeRange": [
-        54,
-        62,
-        61,
-        48,
-        42
-      ],
-      "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-06T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 383,
-      "activeRange": [
-        61,
-        65,
-        59,
-        47,
-        43
-      ],
-      "assistPct": [
-        47,
-        47,
-        42,
-        45,
-        47
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-08T20:00:00.000Z",
-      "exercise": "finger",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 367,
-      "activeRange": [
-        59,
-        65,
-        61,
-        55,
-        45
-      ],
-      "assistPct": [
-        44,
-        44,
-        42,
-        41,
-        43
-      ],
-      "independence": 53,
-      "example": true
-    },
-    {
-      "date": "2026-11-11T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 465,
-      "activeRange": [
-        62,
-        70,
-        69,
-        58,
-        52
-      ],
-      "assistPct": [
-        38,
-        41,
-        40,
-        36,
-        42
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-13T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
-      "reps": 10,
-      "durationSec": 462,
-      "activeRange": [
-        66,
-        74,
-        66,
-        59,
-        51
-      ],
-      "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-15T20:00:00.000Z",
-      "exercise": "pinch",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 412,
-      "activeRange": [
-        70,
-        77,
-        null,
-        null,
-        null
-      ],
-      "assistPct": [
-        40,
-        34,
-        null,
-        null,
-        null
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-18T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
-      "reps": 10,
-      "durationSec": 338,
-      "activeRange": [
-        68,
-        74,
-        70,
-        58,
-        53
-      ],
-      "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-20T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 450,
-      "activeRange": [
-        71,
-        78,
-        74,
-        63,
-        53
-      ],
-      "assistPct": [
-        35,
-        31,
-        33,
-        31,
-        35
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-22T20:00:00.000Z",
-      "exercise": "finger",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 354,
-      "activeRange": [
-        72,
-        76,
-        79,
-        61,
-        58
-      ],
-      "assistPct": [
-        29,
-        35,
-        31,
-        33,
-        32
-      ],
-      "independence": 67,
-      "example": true
-    },
-    {
-      "date": "2026-11-25T20:00:00.000Z",
-      "exercise": "fist",
-      "mode": "assist",
-      "reps": 10,
-      "durationSec": 491,
-      "activeRange": [
-        75,
-        79,
-        74,
-        68,
-        60
-      ],
-      "assistPct": [
-        32,
-        33,
-        31,
-        29,
-        28
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-27T20:00:00.000Z",
-      "exercise": "range",
-      "mode": "active",
-      "reps": 10,
-      "durationSec": 498,
-      "activeRange": [
-        77,
-        78,
-        77,
-        67,
-        57
-      ],
-      "assistPct": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "independence": null,
-      "example": true
-    },
-    {
-      "date": "2026-11-29T20:00:00.000Z",
-      "exercise": "pinch",
+      "exercise": "open",
       "mode": "assist",
       "reps": 10,
       "durationSec": 336,
       "activeRange": [
-        74,
-        82,
+        37,
+        40,
+        38,
+        32,
+        23
+      ],
+      "assistPct": [
+        65,
+        62,
+        67,
+        68,
+        64
+      ],
+      "independence": null,
+      "handOpening": [
+        33,
+        35,
+        35,
+        27,
+        20
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-10-26T20:00:00.000Z",
+      "exercise": "lift",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 402,
+      "activeRange": [
+        37,
+        46,
+        44,
+        31,
+        29
+      ],
+      "assistPct": [
+        65,
+        59,
+        62,
+        60,
+        60
+      ],
+      "independence": 45,
+      "handOpening": [
+        34,
+        40,
+        42,
+        32,
+        26
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-10-28T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 300,
+      "activeRange": [
+        47,
+        49,
+        44,
+        36,
+        35
+      ],
+      "assistPct": [
+        58,
+        58,
+        55,
+        57,
+        55
+      ],
+      "independence": null,
+      "handOpening": [
+        41,
+        48,
+        42,
+        36,
+        32
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-10-30T20:00:00.000Z",
+      "exercise": "thumb",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 477,
+      "activeRange": [
+        50,
+        null,
+        null,
+        null,
+        null
+      ],
+      "assistPct": [
+        54,
+        null,
+        null,
+        null,
+        null
+      ],
+      "independence": null,
+      "handOpening": [
+        42,
+        49,
+        51,
+        41,
+        33
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-01T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 341,
+      "activeRange": [
+        47,
+        55,
+        56,
+        46,
+        36
+      ],
+      "assistPct": [
+        51,
+        53,
+        50,
+        50,
+        50
+      ],
+      "independence": null,
+      "handOpening": [
+        49,
+        52,
+        53,
+        44,
+        37
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-04T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 437,
+      "activeRange": [
+        53,
+        61,
+        57,
+        45,
+        41
+      ],
+      "assistPct": [
+        47,
+        49,
+        50,
+        49,
+        45
+      ],
+      "independence": null,
+      "handOpening": [
+        53,
+        56,
+        58,
+        49,
+        42
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-06T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 497,
+      "activeRange": [
+        60,
+        61,
+        63,
+        50,
+        48
+      ],
+      "assistPct": [
+        48,
+        42,
+        43,
+        47,
+        47
+      ],
+      "independence": null,
+      "handOpening": [
+        58,
+        59,
+        62,
+        48,
+        47
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-08T20:00:00.000Z",
+      "exercise": "lift",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 453,
+      "activeRange": [
+        58,
+        69,
+        66,
+        54,
+        47
+      ],
+      "assistPct": [
+        41,
+        40,
+        39,
+        39,
+        40
+      ],
+      "independence": 53,
+      "handOpening": [
+        57,
+        65,
+        65,
+        51,
+        47
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-11T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 386,
+      "activeRange": [
+        63,
+        69,
+        67,
+        53,
+        51
+      ],
+      "assistPct": [
+        38,
+        39,
+        37,
+        42,
+        42
+      ],
+      "independence": null,
+      "handOpening": [
+        59,
+        71,
+        63,
+        56,
+        48
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-13T20:00:00.000Z",
+      "exercise": "thumb",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 412,
+      "activeRange": [
+        68,
+        null,
+        null,
+        null,
+        null
+      ],
+      "assistPct": [
+        37,
+        null,
+        null,
+        null,
+        null
+      ],
+      "independence": null,
+      "handOpening": [
+        64,
+        72,
+        68,
+        57,
+        50
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-15T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 302,
+      "activeRange": [
+        70,
+        76,
+        67,
+        58,
+        53
+      ],
+      "assistPct": [
+        33,
+        37,
+        40,
+        36,
+        40
+      ],
+      "independence": null,
+      "handOpening": [
+        68,
+        71,
+        69,
+        62,
+        52
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-18T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 312,
+      "activeRange": [
+        67,
+        79,
+        71,
+        60,
+        52
+      ],
+      "assistPct": [
+        35,
+        32,
+        36,
+        38,
+        34
+      ],
+      "independence": null,
+      "handOpening": [
+        70,
+        75,
+        69,
+        62,
+        57
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-20T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 416,
+      "activeRange": [
+        69,
+        77,
+        75,
+        65,
+        60
+      ],
+      "assistPct": [
+        34,
+        30,
+        29,
+        31,
+        37
+      ],
+      "independence": null,
+      "handOpening": [
+        71,
+        78,
+        75,
+        62,
+        58
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-22T20:00:00.000Z",
+      "exercise": "lift",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 466,
+      "activeRange": [
+        70,
+        76,
+        79,
+        64,
+        57
+      ],
+      "assistPct": [
+        35,
+        35,
+        33,
+        28,
+        31
+      ],
+      "independence": 70,
+      "handOpening": [
+        73,
+        77,
+        78,
+        62,
+        61
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-25T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 377,
+      "activeRange": [
+        72,
+        81,
+        80,
+        65,
+        60
+      ],
+      "assistPct": [
+        33,
+        34,
+        31,
+        29,
+        29
+      ],
+      "independence": null,
+      "handOpening": [
+        72,
+        81,
+        79,
+        66,
+        58
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-27T20:00:00.000Z",
+      "exercise": "thumb",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 319,
+      "activeRange": [
+        76,
+        null,
         null,
         null,
         null
       ],
       "assistPct": [
         33,
-        26,
+        null,
         null,
         null,
         null
       ],
       "independence": null,
+      "handOpening": [
+        73,
+        81,
+        77,
+        69,
+        59
+      ],
+      "example": true
+    },
+    {
+      "date": "2026-11-29T20:00:00.000Z",
+      "exercise": "open",
+      "mode": "assist",
+      "reps": 10,
+      "durationSec": 330,
+      "activeRange": [
+        78,
+        86,
+        81,
+        64,
+        62
+      ],
+      "assistPct": [
+        32,
+        27,
+        31,
+        28,
+        28
+      ],
+      "independence": null,
+      "handOpening": [
+        77,
+        81,
+        76,
+        68,
+        62
+      ],
       "example": true
     }
   ]

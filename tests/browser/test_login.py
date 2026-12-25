@@ -21,7 +21,7 @@ def sign_out(pg):
 def real_sessions(pg):
     pg.click('#t-progress'); pg.uncheck('#showEx'); pg.wait_for_timeout(200); n=pg.inner_text('#tCount'); pg.check('#showEx'); return n
 def run_short_exercise(pg):
-    pg.click('#t-live'); pg.select_option('#exSel','fist')
+    pg.click('#t-live'); pg.select_option('#exSel','open')
     for _ in range(7): pg.click('#repDown')
     pg.click('#startBtn')
 
@@ -42,7 +42,8 @@ try:
     check('signed in: app shown on the Exercise tab', pg.is_visible('#tab-live') and pg.is_hidden('#loginScreen'), pg.inner_text('#whoLine'))
     check('new account starts with no real sessions', real_sessions(pg)=='0')
     pg.click('#t-glove'); pg.fill('#pName','P1'); pg.click('label[for=h-left]')
-    run_short_exercise(pg); pg.wait_for_selector('#vSum:not([hidden])',timeout=40000); pg.click('#saveBtn'); pg.wait_for_timeout(800)
+    run_short_exercise(pg); pg.wait_for_selector('#checkContinueBtn:not([hidden])',timeout=60000); pg.click('#checkContinueBtn')
+    pg.wait_for_selector('#vSum:not([hidden])',timeout=80000); pg.click('#saveBtn'); pg.wait_for_timeout(800)
     check('P1 saved one session', real_sessions(pg)=='1')
     pg.wait_for_timeout(1000)
     db=pg.evaluate('window.__stubDb')

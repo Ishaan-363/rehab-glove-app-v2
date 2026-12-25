@@ -117,11 +117,12 @@ export class WebApp {
     });
   }
 
-  /** Sends Start, Stop, Save and Discard to the core. */
+  /** Sends Start, Stop, Continue, Save and Discard to the core. */
   #forwardExerciseTaps(app) {
     const { exercise } = this.views;
     exercise.on('start', (selection) => app.startExercise(selection));
     exercise.on('stop', () => app.stopExercise());
+    exercise.on('continueCheck', () => app.continueCheck());
     exercise.on('save', () => app.saveSummary());
     exercise.on('discard', () => app.discardSummary());
   }

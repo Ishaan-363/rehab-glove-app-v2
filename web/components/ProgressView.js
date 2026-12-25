@@ -38,7 +38,7 @@ export class ProgressView extends View {
     el.rangeChart.innerHTML = rangeChartSvg(vm.rangeChart);
     el.projection.innerHTML = `<b>${escapeHtml(vm.projection.headline)}</b><p class="hint">${escapeHtml(vm.projection.detail)}</p>`;
     el.assistChart.innerHTML = assistChartSvg(vm.assistChart);
-    el.history.innerHTML = '<tr><th>Date</th><th>Exercise</th><th class="n">Range</th><th class="n">Help</th><th></th></tr>'
+    el.history.innerHTML = '<tr><th>Date</th><th>Exercise</th><th class="n">Opening</th><th class="n">Help</th><th></th></tr>'
       + (vm.history.length
         ? vm.history.map((r) => `<tr><td>${r.date}</td><td>${escapeHtml(r.exercise)}</td><td class="n">${r.range}</td><td class="n">${r.help}</td>`
           + `<td><span class="chip ${r.tag === 'Saved' ? 'saved' : ''}">${r.tag}</span></td></tr>`).join('')

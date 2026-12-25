@@ -1,5 +1,5 @@
 import { summarizeSession } from './analytics/SessionSummarizer.js';
-import { TIMING } from './config.js';
+import { MODES, TIMING } from './config.js';
 import { ExerciseSession } from './domain/ExerciseSession.js';
 import { EventEmitter } from './events.js';
 import { BluetoothUnavailableError, NoDeviceSelectedError } from './glove/errors.js';
@@ -129,12 +129,16 @@ export class AppCore extends EventEmitter {
     const session = new ExerciseSession({ exerciseId, modeId, repsPerSet });
     session.on('phase', (s) => this.emit('session', { type: 'update', session: s }));
     session.on('rep', (s) => this.emit('session', { type: 'update', session: s }));
+    session.on('check', (s) => this.#startCheck(s));
     session.on('complete', (s) => this.#finishSession(s));
     this.#session = session;
     this.#setSummary(null);
     glove.setMode(session.mode.code);
     this.emit('session', { type: 'start', session });
   }
+
+  /** Continue after unhooking the springs: starts the open-hand check. */
+  continueCheck() { this.#session?.continueCheck(); }
 
   /** Stops the running exercise early (it still gets a summary). */
   stopExercise() { this.#session?.stop(); }
@@ -188,6 +192,12 @@ export class AppCore extends EventEmitter {
     this.#setSummary(summary);
   }
 
+  /** The open-hand check began: turn the motors off so the opening is the patient's own. */
+  #startCheck(session) {
+    this.#glove.setMode(MODES.active.code);
+    this.emit('session', { type: 'update', session });
+  }
+
   /** Stops the running exercise because of a problem and tells the user why. */
   #abortSession(message) {
     if (!this.#session) return;
@@ -197,7 +207,7 @@ export class AppCore extends EventEmitter {
 
   /** Sends finger targets to a real glove, at most every few hundred ms, when the mode uses the motors. */
   #sendTargetsIfDue(session, nowMs) {
-    if (this.#glove.kind !== 'ble' || !session.mode.gloveHelps) return;
+    if (this.#glove.kind !== 'ble' || !session.motorsOn) return;
     if (nowMs - this.#lastTargetSend < TIMING.targetSendMs) return;
     this.#lastTargetSend = nowMs;
     this.#glove.sendTargets(session.targets);

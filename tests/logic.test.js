@@ -9,7 +9,7 @@ import { MemoryStore } from '../core/ports.js';
 import { generateExampleSessions } from '../core/data/exampleSessions.js';
 import { ProfileRepository, SessionRepository, SettingsRepository } from '../core/data/repositories.js';
 import { ExerciseSession } from '../core/domain/ExerciseSession.js';
-import { peakTargets, getExercise } from '../core/domain/exercises.js';
+import { exerciseName, getExercise, openTargets } from '../core/domain/exercises.js';
 import { Commands, decodeFingerPacket, decodeStatusPacket, encodeFingerPacket } from '../core/glove/protocol.js';
 import { SimulatedGlove } from '../core/glove/SimulatedGlove.js';
 
@@ -49,10 +49,17 @@ test('protocol packets round-trip', () => {
   assert.equal(decodeFingerPacket(new DataView(new ArrayBuffer(4))), null);
 });
 
-test('safety cap and finger focus applied to targets', () => {
-  assert.deepEqual(peakTargets(getExercise('fist'), 0), [70, 85, 85, 85, 85]);
-  assert.deepEqual(peakTargets(getExercise('finger'), 2), [0, 0, 85, 0, 0]);
-  assert.deepEqual(peakTargets(getExercise('range'), 0), [100, 100, 100, 100, 100]);
+test('open targets: finger focus applied, resting fingers stay at 100, never below the safety limit', () => {
+  assert.deepEqual(openTargets(getExercise('open'), 0), [15, 10, 10, 10, 15]);
+  assert.deepEqual(openTargets(getExercise('lift'), 2), [100, 100, 10, 100, 100]);
+  assert.deepEqual(openTargets(getExercise('thumb'), 0), [10, 100, 100, 100, 100]);
+  assert.deepEqual(openTargets({ openTargets: [0, 2, 5, 9, null], isTargeted: () => true }, 0), [5, 5, 5, 9, 100]);
+});
+
+test('older sessions keep a readable exercise name', () => {
+  assert.equal(exerciseName('open'), 'Open hand');
+  assert.equal(exerciseName('fist'), 'Full fist (earlier glove)');
+  assert.equal(exerciseName('range'), 'Active range test (earlier glove)');
 });
 
 function runSession(opts, glove = new SimulatedGlove({ random: () => 0.5 })) {
@@ -61,6 +68,7 @@ function runSession(opts, glove = new SimulatedGlove({ random: () => 0.5 })) {
   let completed = 0;
   session.on('complete', () => completed++);
   for (let i = 0; i < 10000 && !session.finished; i++) {
+    if (session.check?.waiting) session.continueCheck();     // the person has unhooked the springs
     session.advance(0.05);
     glove.tick(0.05, session.finished ? null : session.gloveContext);
     session.recordSample(glove.reading);
@@ -69,7 +77,7 @@ function runSession(opts, glove = new SimulatedGlove({ random: () => 0.5 })) {
 }
 
 test('exercise session completes all reps and summarizes', () => {
-  const { session, completed } = runSession({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  const { session, completed } = runSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   assert.equal(completed, 1);
   assert.equal(session.records.length, 3);
   const summary = summarizeSession(session);
@@ -79,21 +87,28 @@ test('exercise session completes all reps and summarizes', () => {
 });
 
 test('finger-by-finger runs reps for each finger and scores independence', () => {
-  const { session } = runSession({ exerciseId: 'finger', modeId: 'passive', repsPerSet: 2 });
+  const { session } = runSession({ exerciseId: 'lift', modeId: 'passive', repsPerSet: 2 });
   assert.equal(session.records.length, 10);
   assert.deepEqual(session.records.map((r) => r.focus), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
   const summary = summarizeSession(session);
   assert.ok(summary.independence > 50, `independence=${summary.independence}`);
 });
 
-test('range test forces "on my own" mode with no glove help', () => {
-  const { session } = runSession({ exerciseId: 'range', modeId: 'assist', repsPerSet: 3 });
+test('"on my own" mode: the glove never helps', () => {
+  const { session } = runSession({ exerciseId: 'open', modeId: 'active', repsPerSet: 3 });
   assert.equal(session.mode.id, 'active');
   assert.deepEqual(summarizeSession(session).assistPct, [0, 0, 0, 0, 0]);
 });
 
+test('assist mode: the glove opens the fingers further than the patient can', () => {
+  const { session } = runSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  const summary = summarizeSession(session);
+  summary.assistPct.forEach((v) => assert.ok(v > 0, `help ${v}`));
+  session.records.forEach((r) => r.lowestBend.forEach((b, i) => assert.ok(b <= r.lowestOwn[i])));
+});
+
 test('stopping before a rep finishes gives no summary', () => {
-  const session = new ExerciseSession({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   session.advance(1);
   session.stop();
   assert.ok(session.stoppedEarly);
@@ -101,13 +116,16 @@ test('stopping before a rep finishes gives no summary', () => {
 });
 
 test('independence is 100 when other fingers stay still', () => {
-  assert.equal(fingerIndependence([{ focus: 1, peakBend: [0, 80, 0, 0, 0] }]), 100);
+  const rep = { focus: 1, lowestBend: [80, 10, 80, 80, 80], highestBend: [80, 80, 80, 80, 80] };   // only the index opened
+  assert.equal(fingerIndependence([rep]), 100);
+  const together = { focus: 1, lowestBend: [10, 10, 10, 10, 10], highestBend: [80, 80, 80, 80, 80] };
+  assert.equal(fingerIndependence([together]), 0);
 });
 
 test('repositories persist and normalize', () => {
   const storage = new MemoryStore();
   const sessions = new SessionRepository(storage);
-  sessions.add({ date: '2026-11-01T10:00:00Z', exercise: 'fist', activeRange: [50, 50, 50, 50, 50] });
+  sessions.add({ date: '2026-11-01T10:00:00Z', exercise: 'open', activeRange: [50, 50, 50, 50, 50] });
   assert.equal(new SessionRepository(storage).list().length, 1);
   const profile = new ProfileRepository(storage);
   assert.equal(profile.update({ goal: 500, hand: 'weird' }).goal, 100);
@@ -128,4 +146,16 @@ test('progress service combines examples and saved sessions', () => {
   settings.showExamples = false;
   assert.equal(service.sessions().length, 0);
   assert.equal(service.projection('avg', 80).status, 'few');
+});
+
+test('rep targets start relaxed (100) and go down to the open target, then back up', () => {
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  session.advance(0.01);
+  session.targets.forEach((t) => assert.ok(t > 99));
+  session.advance(2.6);                              // end of the opening phase -> hold
+  assert.equal(session.phase, 'hold');
+  assert.deepEqual(session.targets.map(Math.round), [15, 10, 10, 10, 15]);
+  session.advance(1.2 + 2.4);                        // through closing -> rest
+  assert.equal(session.phase, 'rest');
+  session.targets.forEach((t) => assert.equal(t, 100));
 });

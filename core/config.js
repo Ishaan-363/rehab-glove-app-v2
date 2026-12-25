@@ -18,16 +18,36 @@ export const MODES = Object.freeze({
   active: Object.freeze({ id: 'active', name: 'On my own', code: 'R', gloveHelps: false }),
 });
 
-/** One repetition = these phases in order (seconds). */
+/**
+ * One repetition = these phases in order (seconds). The glove's motors pull the fingers open from
+ * the back and springs on the palm side pull them closed, so each rep opens the hand (with help
+ * when needed), holds it open, then lets the springs close it.
+ */
 export const PHASES = Object.freeze([
-  Object.freeze({ name: 'close', duration: 2.6 }),
+  Object.freeze({ name: 'open', duration: 2.6 }),
   Object.freeze({ name: 'hold', duration: 1.2 }),
-  Object.freeze({ name: 'open', duration: 2.4 }),
+  Object.freeze({ name: 'close', duration: 2.4 }),
   Object.freeze({ name: 'rest', duration: 1.0 }),
 ]);
 
+/**
+ * Open-hand check, run after the last rep of every exercise with the motors off.
+ * Each try: make a loose fist, then open as wide as possible. The widest opening of the
+ * tries is the day's recovery measurement.
+ */
+export const OPEN_HAND_CHECK = Object.freeze({
+  tries: 3,
+  waitForSprings: true, // pause first so the springs can be unhooked (they would pull the hand closed)
+  fistBend: 60, // target shown for the loose fist (%)
+  phases: Object.freeze([
+    Object.freeze({ name: 'fist', duration: 2.5 }),
+    Object.freeze({ name: 'spread', duration: 4.0 }),
+    Object.freeze({ name: 'relax', duration: 1.5 }),
+  ]),
+});
+
 export const SAFETY = Object.freeze({
-  maxBendPercent: 90, // the glove never pulls a finger past this
+  minBendPercent: 5, // the glove never pulls a finger straighter than this (protects against over-straightening)
 });
 
 export const TIMING = Object.freeze({

@@ -22,11 +22,12 @@ export { BluetoothUnavailableError, NoDeviceSelectedError } from './glove/errors
 export * as protocol from './glove/protocol.js';
 
 // exercise + analytics
-export { EXERCISES, getExercise } from './domain/exercises.js';
+export { EXERCISES, exerciseName, getExercise, openTargets } from './domain/exercises.js';
 export { ExerciseSession } from './domain/ExerciseSession.js';
+export { OpenHandCheck } from './domain/OpenHandCheck.js';
 export { summarizeSession } from './analytics/SessionSummarizer.js';
 export { RecoveryCurve, projectToGoal } from './analytics/RecoveryModel.js';
-export { ProgressService } from './analytics/ProgressService.js';
+export { ProgressService, recoveryValue } from './analytics/ProgressService.js';
 
 // data + cloud sync
 export { SessionRepository, ProfileRepository, SettingsRepository } from './data/repositories.js';

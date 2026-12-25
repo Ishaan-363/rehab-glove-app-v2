@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import {
-  AppCore, BLE_UUID, FakeBleTransport, MemoryStore, ProgressService, SimulatedGlove, BleGlove, createRehabCore,
+  AppCore, BLE_UUID, EXERCISES, FakeBleTransport, MemoryStore, ProgressService, SimulatedGlove, BleGlove, createRehabCore,
   accountViewModel, generateExampleSessions, headerViewModel, liveFingersViewModel, progressViewModel,
   loginViewModel, protocol, runningViewModel, setupViewModel, summaryViewModel, validateCredentials,
   SettingsRepository, SessionRepository,
@@ -27,7 +27,10 @@ test('core uses no browser APIs, so it can run in an iOS app', () => {
 });
 
 function runCore(core, ms) {
-  for (let t = core._t ?? 0; t <= (core._t ?? 0) + ms; t += 50) core.app.tick(t);
+  for (let t = core._t ?? 0; t <= (core._t ?? 0) + ms; t += 50) {
+    if (core.app.session?.check?.waiting) core.app.continueCheck();   // the springs are unhooked
+    core.app.tick(t);
+  }
   core._t = (core._t ?? 0) + ms + 50;
 }
 
@@ -36,12 +39,13 @@ test('AppCore: demo exercise runs, produces a summary, and saving updates progre
   const events = [];
   for (const e of ['session', 'summary', 'progress', 'notice']) core.app.on(e, (x) => events.push([e, x]));
   core.app.start('demo');
-  core.app.startExercise({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   assert.equal(events.find(([e]) => e === 'session')[1].type, 'start');
-  runCore(core, 25000);
+  runCore(core, 50000);                              // 3 reps + the open-hand check
   const summary = core.app.pendingSummary;
   assert.ok(summary, 'summary waiting to be saved');
   assert.equal(summary.reps, 3);
+  assert.equal(summary.handOpening.length, 5, 'the open-hand check result is saved');
   core.app.saveSummary();
   assert.equal(core.repos.sessions.list().length, 1);
   assert.ok(events.some(([e]) => e === 'progress'));
@@ -53,7 +57,7 @@ test('AppCore: starting without a connected glove gives a warning, not a crash',
   const notices = [];
   core.app.on('notice', (n) => notices.push(n));
   core.app.start('ble');
-  core.app.startExercise({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   assert.equal(core.app.session, null);
   assert.match(notices[0].text, /Connect the glove/);
 });
@@ -67,7 +71,7 @@ test('AppCore + BleGlove: connects through the transport, sends mode and targets
   // glove sends a reading
   transport.push(BLE_UUID.fingerData, protocol.encodeFingerPacket({ bend: [10, 20, 30, 40, 50], patient: [5, 10, 15, 20, 25], raw: [1, 2, 3, 4, 5] }));
   assert.deepEqual(core.app.glove.reading.bend, [10, 20, 30, 40, 50]);
-  core.app.startExercise({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   runCore(core, 1000);
   await new Promise((r) => setTimeout(r, 10));
   const texts = transport.writes.map((w) => w.text);
@@ -81,26 +85,30 @@ test('AppCore + BleGlove: connects through the transport, sends mode and targets
   core.app.glove.disconnect();
 });
 
-test('view models: setup form locks the mode for the range test and restores the preferred one', () => {
-  const range = setupViewModel({ exerciseId: 'range', reps: 10, preferredMode: 'passive' });
-  assert.equal(range.modes.find((m) => m.selected).id, 'active');
-  assert.ok(range.modes.filter((m) => m.disabled).length === 2);
-  const fist = setupViewModel({ exerciseId: 'fist', reps: 10, preferredMode: 'passive' });
-  assert.equal(fist.modes.find((m) => m.selected).id, 'passive');
-  assert.equal(setupViewModel({ exerciseId: 'finger', reps: 4 }).repNote, 'per finger (20 total)');
+test('view models: setup form lists the opening exercises and keeps the preferred mode', () => {
+  const open = setupViewModel({ exerciseId: 'open', reps: 10, preferredMode: 'passive' });
+  assert.deepEqual(open.exercises.map((e) => e.id), ['open', 'lift', 'thumb']);
+  assert.equal(open.modes.find((m) => m.selected).id, 'passive');
+  assert.equal(open.modes.filter((m) => m.disabled).length, 0);
+  assert.equal(setupViewModel({ exerciseId: 'lift', reps: 4 }).repNote, 'per finger (20 total)');
 });
 
 test('view models: summary and running screens', () => {
-  const vm = summaryViewModel({ exercise: 'fist', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null });
-  assert.equal(vm.title, 'Full fist · Assist');
+  const vm = summaryViewModel({ exercise: 'open', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: [60, 70, 70, 60, 65] });
+  assert.equal(vm.title, 'Open hand · Assist');
   assert.equal(vm.timeText, '1:15');
-  assert.equal(vm.averageText, '65%');
+  assert.equal(vm.averageText, '65%');                 // average hand opening
   assert.equal(vm.rows[2].rangeText, '–');
+  assert.equal(vm.rows[1].openingText, '70%');
+  const noCheck = summaryViewModel({ exercise: 'open', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: null });
+  assert.equal(noCheck.averageText, '–');
+  assert.match(noCheck.note, /won\u2019t add a point/);
 });
 
-test('view models: live bars split own effort and glove help', () => {
-  const fingers = liveFingersViewModel({ bend: [60, 0, 0, 0, 0], patient: [40, 0, 0, 0, 0] }, null);
-  assert.deepEqual([fingers[0].own, fingers[0].help, fingers[0].target], [40, 20, null]);
+test('view models: live bars show opening, split into own effort and glove help', () => {
+  // bend 20% = 80% open; the patient alone got to bend 50% = 50% open; the glove did the other 30
+  const fingers = liveFingersViewModel({ bend: [20, 0, 0, 0, 0], patient: [50, 0, 0, 0, 0] }, null);
+  assert.deepEqual([fingers[0].total, fingers[0].own, fingers[0].help, fingers[0].target], [80, 50, 30, null]);
 });
 
 test('view models: progress screen from example data', () => {
@@ -133,16 +141,16 @@ test('view models: header, account and credentials', () => {
 test('AppCore: a different person signing in ends the exercise and drops the unsaved summary', () => {
   const core = createRehabCore({ store: new MemoryStore() });
   core.app.start('demo');
-  core.app.startExercise({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
-  runCore(core, 25000);
+  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  runCore(core, 50000);
   assert.ok(core.app.pendingSummary);
   core.app.resetForUser();
   assert.equal(core.app.pendingSummary, null);
 
-  core.app.startExercise({ exerciseId: 'fist', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
   core.app.resetForUser();
   assert.equal(core.app.session, null);
-  runCore(core, 25000);
+  runCore(core, 50000);
   assert.equal(core.app.pendingSummary, null, 'the stopped exercise made no summary');
   assert.equal(core.repos.sessions.list().length, 0);
 });
@@ -154,4 +162,12 @@ test('AccountCore: "use on this device" works only while sign-in is impossible',
   core.account.useOnThisDevice();
   assert.equal(core.account.snapshot.onDevice, true);
   assert.equal(loginViewModel(core.account.snapshot).locked, false);
+});
+
+test('the exercise menu in index.html lists exactly the exercises the core knows', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const menu = html.slice(html.indexOf('<select id="exSel">'), html.indexOf('</select>', html.indexOf('<select id="exSel">')));
+  const values = [...menu.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(values, Object.keys(EXERCISES));
 });

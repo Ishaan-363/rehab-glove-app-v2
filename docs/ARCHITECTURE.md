@@ -120,3 +120,37 @@ A new account starts from the default profile; it never takes over another perso
 sessions. When the person changes, any running exercise or unsaved summary is dropped. Signing out
 first sends any profile edit that is still waiting, then returns to the sign-in screen.
 Before Supabase is set up, the sign-in screen explains this and offers **Use on this device**.
+
+## How recovery is measured
+
+Every exercise ends with the **open-hand check** (`core/domain/OpenHandCheck.js`). The motors are
+switched off (`MODE:R`, which also lets all the string out), the app waits until the springs are
+unhooked and Continue is tapped, then guides three tries: make a loose fist, then open the hand as
+wide as possible. For each finger, opening % = 100 - the lowest bend reached while opening
+(100 = as open as the calibrated "open" position). The widest try is saved with the session as
+`handOpening` (database column `hand_opening`).
+
+Only these checks feed recovery tracking: the Progress chart, the line of best fit
+(`range(t) = A - (A - B)e^(-kt)`, fitted in `RecoveryModel.js`) and the time-to-goal estimate.
+Because it is the same unassisted test every time, the points are comparable from day to day, and
+each new check makes the fitted curve more reliable. Exercise data (active range, glove help) is
+still saved and shown, but no longer used for the estimate. Sessions stopped before the check, and
+sessions saved before this change, add no point to the chart.
+
+## Glove design: motors open, springs close
+
+The motors' strings run along the back of the fingers and pull them **open**; springs on the palm
+side pull them **closed** (after a stroke the hand usually stays closed, so opening is what needs
+help). The flex sensors stay on the back. Bend % is unchanged (0 = open, 100 = fist), and so is the
+Bluetooth protocol: the app sends target bend %, and the glove pulls a finger open when it is more
+bent than its target.
+
+| Where | What follows from the design |
+|---|---|
+| `core/config.js` | Rep phases `open -> hold -> close -> rest`; `SAFETY.minBendPercent` (never pull a finger straighter than this) |
+| `core/domain/exercises.js` | Opening exercises: Open hand, Finger by finger, Thumb out. Older sessions keep readable names (`exerciseName`) |
+| `core/domain/ExerciseSession.js` | Targets go from 100 (relaxed) down to the open target and back; each rep records lowest bend, lowest own bend, highest bend |
+| `core/analytics/SessionSummarizer.js` | Own opening, share of the opening the glove did, independence from how much the other fingers moved |
+| `core/viewmodels/liveViewModel.js` | Live bars show opening % (100 - bend) |
+| `core/glove/SimulatedGlove.js` | Demo patient whose hand rests closed and opens part of the way |
+| `supabase/upgrade-2026-12.sql` | Allows the new exercise names and adds `hand_opening` to an existing database |

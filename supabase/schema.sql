@@ -8,7 +8,7 @@ create table if not exists public.sessions (
   user_id        uuid not null default auth.uid() references auth.users (id) on delete cascade,
   client_id      text not null,                     -- id made by the app, so a session is never saved twice
   recorded_at    timestamptz not null,               -- when the exercise was done
-  exercise       text not null check (exercise in ('fist', 'finger', 'pinch', 'range')),
+  exercise       text not null,                      -- allowed names: see sessions_exercise_check below
   mode           text not null check (mode in ('assist', 'passive', 'active')),
   reps           integer not null check (reps >= 0),
   duration_sec   integer not null check (duration_sec >= 0),
@@ -19,6 +19,17 @@ create table if not exists public.sessions (
   created_at     timestamptz not null default now(),
   unique (user_id, client_id)
 );
+
+-- exercise names: the current opening exercises, plus the earlier design's names for older sessions.
+-- Dropping and re-adding the rule also upgrades a table created before the glove was redesigned.
+alter table public.sessions drop constraint if exists sessions_exercise_check;
+alter table public.sessions add constraint sessions_exercise_check
+  check (exercise in ('open', 'lift', 'thumb', 'fist', 'finger', 'pinch', 'range'));
+
+-- open-hand check result: widest own opening % per finger, thumb..pinky (null = check not finished).
+-- This is the recovery measurement. "add column if not exists" also upgrades an existing table.
+alter table public.sessions add column if not exists hand_opening smallint[]
+  check (hand_opening is null or cardinality(hand_opening) = 5);
 
 create index if not exists sessions_user_time on public.sessions (user_id, recorded_at);
 
@@ -50,3 +61,12 @@ drop policy if exists "change own profile" on public.profiles;
 create policy "read own profile"   on public.profiles for select using (auth.uid() = user_id);
 create policy "add own profile"    on public.profiles for insert with check (auth.uid() = user_id);
 create policy "change own profile" on public.profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------- access for signed-in users
+-- Newer Supabase projects don't give the app's roles access to new tables automatically.
+-- Signed-in users ("authenticated") may use both tables; the row-level security policies above
+-- still limit each person to their own rows. Signed-out visitors ("anon") get no access.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.sessions to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+revoke all on public.sessions, public.profiles from anon;
