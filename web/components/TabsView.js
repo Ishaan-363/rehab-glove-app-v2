@@ -1,9 +1,12 @@
 import { View } from './dom.js';
 
-/** Top navigation. Emits 'change' (tabName). Supports arrow keys and #tab deep links. */
+/**
+ * Tabs in the sidebar (Training, Learn, Account) and on the Training page (Exercise, Progress, Glove).
+ * Emits 'change' (tabName). Supports arrow keys and #tab deep links.
+ */
 export class TabsView extends View {
   /** Finds the tab buttons and listens for clicks and arrow keys. */
-  constructor(names = ['live', 'progress', 'learn', 'glove']) {
+  constructor(names = ['live', 'progress', 'glove', 'learn', 'account']) {
     super();
     this.names = names;
     this.buttons = [...document.querySelectorAll('.tab[data-tab]')];
@@ -32,6 +35,7 @@ export class TabsView extends View {
       if (active && focus) btn.focus();
     }
     for (const n of this.names) document.getElementById(`tab-${n}`).hidden = n !== name;
+    document.body.dataset.tab = name;                 // lets the CSS highlight Training and show its tab bar
     try { history.replaceState(null, '', `#${name}`); } catch { /* not allowed in some frames */ }
     this.emit('change', name);
   }

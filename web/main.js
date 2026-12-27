@@ -32,7 +32,7 @@ new LearnView(LEARN_CARDS);
 const webApp = new WebApp({
   core,
   views: {
-    tabs: new TabsView(['live', 'progress', 'learn', 'glove', 'account']),
+    tabs: new TabsView(['live', 'progress', 'glove', 'learn', 'account']),
     header: new HeaderView(),
     hand: new HandView(),
     bars: new BarsView(),
