@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rehab Glove Companion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 <!-- Supabase client for the cloud database (optional: the app works without it) -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script type="module" src="web/main.js"></script>
 </head>
-<body class="locked">
+<body class="locked" data-tab="live">
 <!-- ============ SIGN IN (shown until someone signs in) ============ -->
 <section class="login" id="loginScreen" aria-labelledby="loginTitle">
   <div class="panel login-card">
     <div class="brand login-brand">
-      <svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--patient)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>
+      <svg class="logo" width="40" height="40" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="var(--primary)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
       <div class="brand-text"><h1 id="loginTitle">Rehab Glove</h1><div class="who">Recovery tracking for the rehab glove</div></div>
     </div>
     <p class="hint">Sign in to see your exercises and recovery. Each account keeps its own sessions, recovery chart and profile.</p>
@@ -40,22 +37,38 @@
     <button class="btn primary" type="button" id="loginOnDevice" hidden>Use on this device</button>
   </div>
 </section>
-<header class="top">
-  <div class="wrap top-in">
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--patient)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>
-      <div class="brand-text"><h1>Rehab Glove</h1><div class="who" id="whoLine">Demo patient · right hand</div></div>
-    </div>
+<!-- ============ APP: sidebar (pages) + content (Training tabs) ============ -->
+<div class="shell">
+<aside class="side">
+  <div class="brand">
+    <svg class="logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="var(--primary)"/><path d="M11 25V14m4 11V10m4 15V11m4 14V15" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <div class="brand-text"><h1>Rehab Glove</h1><div class="who" id="whoLine">Demo patient · right hand</div></div>
+  </div>
+
+  <nav class="side-nav" role="tablist" aria-label="Pages" aria-orientation="vertical">
+    <!-- Training opens the Exercise tab; it stays highlighted on Progress and Glove too (see CSS) -->
+    <button class="tab nav-item nav-home" role="tab" data-tab="live" aria-selected="true" id="t-home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2-6 4 12 2-6h4"/></svg>Training</button>
+    <button class="tab nav-item" role="tab" data-tab="learn" aria-selected="false" id="t-learn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Learn</button>
+    <button class="tab nav-item" role="tab" data-tab="account" aria-selected="false" id="t-account">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</button>
+  </nav>
+
+  <div class="side-status">
+    <p class="side-label">Status</p>
     <span class="pill on" id="connPill"><span class="dot"></span><span id="connText">Demo glove</span></span>
     <span class="pill" id="syncPill" title="Where your sessions are saved"><span class="dot"></span><span id="syncText">On this device</span></span>
-    <span class="pill" id="battPill" title="Glove battery"><span class="mono" id="battText">87%</span></span>
+    <span class="pill" id="battPill" title="Glove battery">Battery <span class="mono" id="battText">87%</span></span>
   </div>
-  <nav class="wrap tabs" role="tablist" aria-label="Sections">
+</aside>
+
+<div class="content">
+<header class="top">
+  <nav class="wrap main-tabs" role="tablist" aria-label="Training">
     <button class="tab" role="tab" data-tab="live" aria-selected="true" id="t-live">Exercise</button>
     <button class="tab" role="tab" data-tab="progress" aria-selected="false" id="t-progress">Progress</button>
-    <button class="tab" role="tab" data-tab="learn" aria-selected="false" id="t-learn">Learn</button>
     <button class="tab" role="tab" data-tab="glove" aria-selected="false" id="t-glove">Glove</button>
-    <button class="tab" role="tab" data-tab="account" aria-selected="false" id="t-account">Account</button>
   </nav>
 </header>
 
@@ -179,7 +192,7 @@
 
 <!-- ============ LEARN ============ -->
 <section id="tab-learn" role="tabpanel" hidden>
-  <div><h2>About hand rehab</h2><p class="hint section-sub">Short reads for patients and families. Follow the plan from your therapist or doctor.</p></div>
+  <div class="page-head"><h2>Learn</h2><p class="hint">Short reads about hand rehab for patients and families. Follow the plan from your therapist or doctor.</p></div>
   <div class="cards" id="cards"></div>
   <p class="foot">Educational information only, not medical advice. The recovery estimate in this app is a projection of past glove data, not a medical prognosis.</p>
 </section>
@@ -240,6 +253,7 @@
 
 <!-- ============ ACCOUNT ============ -->
 <section id="tab-account" role="tabpanel" hidden>
+  <div class="page-head"><h2>Account</h2><p class="hint">Sign-in, cloud backup and how your data is stored.</p></div>
   <div class="gl-grid">
     <div class="panel">
       <h2>Cloud backup</h2>
@@ -278,6 +292,8 @@
   </div>
 </section>
 </main>
+</div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
