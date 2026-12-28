@@ -22,7 +22,7 @@ try:
     print('header:', pg.inner_text('#connText'), '|', pg.inner_text('#whoLine'), '| bars:', pg.locator('.bar').count(), '| sync pill:', pg.inner_text('#syncText'))
     print('exercises:', pg.eval_on_selector_all('#exSel option', 'os => os.map(o => o.textContent).join(" / ")'))
     label(pg,'m-passive'); pg.select_option('#exSel','lift'); print('lift note:', pg.inner_text('#repNote'), '| passive kept:', pg.is_checked('#m-passive'))
-    pg.select_option('#exSel','open'); label(pg,'m-assist')
+    pg.select_option('#exSel','open'); label(pg,'m-passive')
     for _ in range(7): pg.click('#repDown')
     pg.click('#startBtn'); pg.wait_for_timeout(1200)
     print('running:', pg.inner_text('#runLabel'), '|', pg.inner_text('#prompt'), '| time', pg.inner_text('#runTime'))

@@ -41,11 +41,10 @@ export function calibrationViewModel({ open, fist }) {
 }
 
 /** Live sensor table rows. */
-export function readingsViewModel({ raw, bend, patient }) {
+export function readingsViewModel({ raw, bend }) {
   return FINGERS.map((name, i) => ({
     finger: name,
     raw: String(raw[i]),
     bend: `${Math.round(bend[i])}%`,
-    own: `${Math.round(Math.min(patient[i], bend[i]))}%`,
   }));
 }

@@ -40,7 +40,7 @@ export { SyncedSessionRepository, SyncedProfileRepository } from './sync/SyncedR
 export * from './viewmodels/format.js';
 export { setupViewModel, runningViewModel, summaryViewModel } from './viewmodels/exerciseViewModel.js';
 export { liveFingersViewModel } from './viewmodels/liveViewModel.js';
-export { progressViewModel, projectionMessage, rangeChartModel, assistChartModel, fingerLabel } from './viewmodels/progressViewModel.js';
+export { progressViewModel, projectionMessage, rangeChartModel, fingerLabel } from './viewmodels/progressViewModel.js';
 export { headerViewModel, gloveStatusViewModel, calibrationViewModel, readingsViewModel } from './viewmodels/gloveViewModel.js';
 export { accountViewModel, loginViewModel, validateCredentials } from './viewmodels/accountViewModel.js';
 

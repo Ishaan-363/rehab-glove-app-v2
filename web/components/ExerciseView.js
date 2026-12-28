@@ -10,7 +10,7 @@ const clampReps = (n) => Math.max(REPS.min, Math.min(REPS.max, n));
  */
 export class ExerciseView extends View {
   #reps = REPS.default;
-  #preferredMode = 'assist';
+  #preferredMode = 'passive';
 
   /** Finds the panel's elements, listens for taps, and draws the setup form. */
   constructor() {
@@ -108,8 +108,8 @@ export class ExerciseView extends View {
     this.el.sumReps.textContent = vm.repsText;
     this.el.sumTime.textContent = vm.timeText;
     this.el.sumAvg.textContent = vm.averageText;
-    this.el.sumTable.innerHTML = '<tr><th>Finger</th><th class="n">Hand opening</th><th class="n">Own opening</th><th class="n">Glove help</th></tr>'
-      + vm.rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.openingText}</td><td class="n">${r.rangeText}</td><td class="n">${r.helpText}</td></tr>`).join('');
+    this.el.sumTable.innerHTML = '<tr><th>Finger</th><th class="n">Hand opening</th></tr>'
+      + vm.rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.openingText}</td></tr>`).join('');
     this.el.sumNote.textContent = vm.note;
   }
 }

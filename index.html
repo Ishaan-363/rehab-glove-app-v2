@@ -86,8 +86,7 @@
         </div>
       </div>
       <div class="legend">
-        <span><i class="sw sw-patient"></i>Patient's own movement</span>
-        <span><i class="sw sw-assist"></i>Help from the glove</span>
+        <span><i class="sw sw-open"></i>Finger opening</span>
         <span><i class="sw dash"></i>Target</span>
       </div>
     </div>
@@ -108,8 +107,7 @@
         <div class="field">
           <span class="lbl" id="modeLbl">Glove mode</span>
           <div class="seg" role="radiogroup" aria-labelledby="modeLbl">
-            <input type="radio" name="mode" id="m-assist" value="assist" checked><label for="m-assist"><b>Assist</b><small>Helps only if you get stuck</small></label>
-            <input type="radio" name="mode" id="m-passive" value="passive"><label for="m-passive"><b>Passive</b><small>Glove moves your fingers</small></label>
+            <input type="radio" name="mode" id="m-passive" value="passive" checked><label for="m-passive"><b>Passive</b><small>Glove moves your fingers</small></label>
             <input type="radio" name="mode" id="m-active" value="active"><label for="m-active"><b>On my own</b><small>Glove only measures</small></label>
           </div>
         </div>
@@ -132,7 +130,7 @@
         <div class="phasebar"><span id="phaseFill"></span></div>
         <div class="runstats">
           <div class="stat"><div class="k">Time</div><div class="v" id="runTime">0:00</div></div>
-          <div class="stat"><div class="k">Mode</div><div class="v v-text" id="runMode">Assist</div></div>
+          <div class="stat"><div class="k">Mode</div><div class="v v-text" id="runMode">Passive</div></div>
           <div class="stat"><div class="k">Reps done</div><div class="v" id="runReps">0</div></div>
         </div>
         <button class="btn primary" id="checkContinueBtn" hidden>Continue</button>
@@ -142,7 +140,7 @@
 
       <!-- summary -->
       <div class="ctl" id="vSum" hidden>
-        <div><p class="eyebrow">Session complete</p><h2 id="sumTitle">Full fist · Assist</h2></div>
+        <div><p class="eyebrow">Session complete</p><h2 id="sumTitle">Open hand · Passive</h2></div>
         <div class="runstats">
           <div class="stat"><div class="k">Reps</div><div class="v" id="sumReps">10</div></div>
           <div class="stat"><div class="k">Time</div><div class="v" id="sumTime">1:12</div></div>
@@ -177,16 +175,9 @@
     <div class="chart-scroll"><svg class="chart" id="romChart" viewBox="0 0 680 280" role="img" aria-label="Hand opening over time with line of best fit and projected trend"></svg></div>
     <div class="proj" id="projBox"></div>
   </div>
-  <div class="two-col">
-    <div class="panel">
-      <h2>Help needed from the glove</h2>
-      <p class="hint">Share of each movement finished by the glove. Lower is better.</p>
-      <svg class="chart" id="asChart" viewBox="0 0 420 200" role="img" aria-label="Glove assistance per session"></svg>
-    </div>
-    <div class="panel">
-      <h2>Recent sessions</h2>
-      <div class="tscroll"><table id="histTable"></table></div>
-    </div>
+  <div class="panel">
+    <h2>Recent sessions</h2>
+    <div class="tscroll"><table id="histTable"></table></div>
   </div>
 </section>
 

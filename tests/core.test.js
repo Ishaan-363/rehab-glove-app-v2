@@ -39,7 +39,7 @@ test('AppCore: demo exercise runs, produces a summary, and saving updates progre
   const events = [];
   for (const e of ['session', 'summary', 'progress', 'notice']) core.app.on(e, (x) => events.push([e, x]));
   core.app.start('demo');
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   assert.equal(events.find(([e]) => e === 'session')[1].type, 'start');
   runCore(core, 50000);                              // 3 reps + the open-hand check
   const summary = core.app.pendingSummary;
@@ -57,7 +57,7 @@ test('AppCore: starting without a connected glove gives a warning, not a crash',
   const notices = [];
   core.app.on('notice', (n) => notices.push(n));
   core.app.start('ble');
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   assert.equal(core.app.session, null);
   assert.match(notices[0].text, /Connect the glove/);
 });
@@ -71,11 +71,11 @@ test('AppCore + BleGlove: connects through the transport, sends mode and targets
   // glove sends a reading
   transport.push(BLE_UUID.fingerData, protocol.encodeFingerPacket({ bend: [10, 20, 30, 40, 50], patient: [5, 10, 15, 20, 25], raw: [1, 2, 3, 4, 5] }));
   assert.deepEqual(core.app.glove.reading.bend, [10, 20, 30, 40, 50]);
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   runCore(core, 1000);
   await new Promise((r) => setTimeout(r, 10));
   const texts = transport.writes.map((w) => w.text);
-  assert.ok(texts.includes('MODE:A'), 'mode sent');
+  assert.ok(texts.includes('MODE:P'), 'mode sent');
   assert.ok(texts.some((t) => t.startsWith('T:')), 'targets sent');
   const notices = [];
   core.app.on('notice', (n) => notices.push(n.text));
@@ -90,25 +90,28 @@ test('view models: setup form lists the opening exercises and keeps the preferre
   assert.deepEqual(open.exercises.map((e) => e.id), ['open', 'lift', 'thumb']);
   assert.equal(open.modes.find((m) => m.selected).id, 'passive');
   assert.equal(open.modes.filter((m) => m.disabled).length, 0);
+  assert.deepEqual(open.modes.map((m) => m.id), ['passive', 'active']);   // Assist mode was taken out
   assert.equal(setupViewModel({ exerciseId: 'lift', reps: 4 }).repNote, 'per finger (20 total)');
 });
 
 test('view models: summary and running screens', () => {
-  const vm = summaryViewModel({ exercise: 'open', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: [60, 70, 70, 60, 65] });
-  assert.equal(vm.title, 'Open hand · Assist');
+  const vm = summaryViewModel({ exercise: 'open', mode: 'passive', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: [60, 70, 70, 60, 65] });
+  assert.equal(vm.title, 'Open hand · Passive');
   assert.equal(vm.timeText, '1:15');
   assert.equal(vm.averageText, '65%');                 // average hand opening
-  assert.equal(vm.rows[2].rangeText, '–');
   assert.equal(vm.rows[1].openingText, '70%');
-  const noCheck = summaryViewModel({ exercise: 'open', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: null });
+  assert.deepEqual(Object.keys(vm.rows[0]), ['finger', 'openingText']);   // no own-effort or glove-help columns
+  const noCheck = summaryViewModel({ exercise: 'open', mode: 'passive', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null, handOpening: null });
   assert.equal(noCheck.averageText, '–');
   assert.match(noCheck.note, /won\u2019t add a point/);
 });
 
-test('view models: live bars show opening, split into own effort and glove help', () => {
-  // bend 20% = 80% open; the patient alone got to bend 50% = 50% open; the glove did the other 30
+test('view models: live bars show how open each finger is (one value, no own/help split)', () => {
+  // bend 20% = 80% open
   const fingers = liveFingersViewModel({ bend: [20, 0, 0, 0, 0], patient: [50, 0, 0, 0, 0] }, null);
-  assert.deepEqual([fingers[0].total, fingers[0].own, fingers[0].help, fingers[0].target], [80, 50, 30, null]);
+  assert.deepEqual([fingers[0].total, fingers[0].valueText, fingers[0].target], [80, '80', null]);
+  assert.equal(fingers[0].own, undefined);
+  assert.equal(fingers[0].help, undefined);
 });
 
 test('view models: progress screen from example data', () => {
@@ -141,13 +144,13 @@ test('view models: header, account and credentials', () => {
 test('AppCore: a different person signing in ends the exercise and drops the unsaved summary', () => {
   const core = createRehabCore({ store: new MemoryStore() });
   core.app.start('demo');
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   runCore(core, 50000);
   assert.ok(core.app.pendingSummary);
   core.app.resetForUser();
   assert.equal(core.app.pendingSummary, null);
 
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   core.app.resetForUser();
   assert.equal(core.app.session, null);
   runCore(core, 50000);

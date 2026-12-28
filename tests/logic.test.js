@@ -77,7 +77,7 @@ function runSession(opts, glove = new SimulatedGlove({ random: () => 0.5 })) {
 }
 
 test('exercise session completes all reps and summarizes', () => {
-  const { session, completed } = runSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  const { session, completed } = runSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   assert.equal(completed, 1);
   assert.equal(session.records.length, 3);
   const summary = summarizeSession(session);
@@ -100,15 +100,15 @@ test('"on my own" mode: the glove never helps', () => {
   assert.deepEqual(summarizeSession(session).assistPct, [0, 0, 0, 0, 0]);
 });
 
-test('assist mode: the glove opens the fingers further than the patient can', () => {
-  const { session } = runSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+test('passive mode: the glove opens the fingers further than the patient can', () => {
+  const { session } = runSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   const summary = summarizeSession(session);
   summary.assistPct.forEach((v) => assert.ok(v > 0, `help ${v}`));
   session.records.forEach((r) => r.lowestBend.forEach((b, i) => assert.ok(b <= r.lowestOwn[i])));
 });
 
 test('stopping before a rep finishes gives no summary', () => {
-  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   session.advance(1);
   session.stop();
   assert.ok(session.stoppedEarly);
@@ -149,7 +149,7 @@ test('progress service combines examples and saved sessions', () => {
 });
 
 test('rep targets start relaxed (100) and go down to the open target, then back up', () => {
-  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   session.advance(0.01);
   session.targets.forEach((t) => assert.ok(t > 99));
   session.advance(2.6);                              // end of the opening phase -> hold

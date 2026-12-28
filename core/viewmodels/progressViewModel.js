@@ -72,15 +72,6 @@ export function rangeChartModel(p) {
   };
 }
 
-/** Bars of glove help per session, for the help chart. */
-export function assistChartModel(series) {
-  return {
-    bars: series.map((s) => ({ value: s.value, saved: s.saved, label: percentText(s.value) })),
-    yTicks: [0, 25, 50, 75, 100],
-    emptyText: series.length ? null : 'No assisted sessions yet',
-  };
-}
-
 /** The three summary tiles, from ProgressService.overview(). */
 export function tilesViewModel(o) {
   return {
@@ -103,7 +94,6 @@ export function historyRowViewModel(s) {
     date: shortDateText(s.date),
     exercise: exerciseName(s.exercise),
     range: s.handOpening ? percentText(average(s.handOpening)) : DASH,
-    help: s.mode === 'active' ? DASH : percentText(average(s.assistPct)),
     tag: s.example ? 'Example' : 'Saved',
   };
 }
@@ -122,7 +112,6 @@ export function progressViewModel(service, { finger = 'avg', goal }) {
     goal,
     rangeChart: rangeChartModel(projection),
     projection: projectionMessage(projection, fingerLabel(finger)),
-    assistChart: assistChartModel(service.assistanceSeries()),
     history: service.recent(8).map(historyRowViewModel),
     historyEmptyText: 'Finish an exercise and press Save to see it here.',
   };

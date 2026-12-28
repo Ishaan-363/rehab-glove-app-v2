@@ -52,8 +52,8 @@ export class GloveView extends View {
 
   /** @param rows readingsViewModel(reading) */
   renderReadings(rows) {
-    this.el.raw.innerHTML = '<tr><th>Finger</th><th class="n">Raw ADC</th><th class="n">Bend</th><th class="n">Own effort</th></tr>'
-      + rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.raw}</td><td class="n">${r.bend}</td><td class="n">${r.own}</td></tr>`).join('');
+    this.el.raw.innerHTML = '<tr><th>Finger</th><th class="n">Raw ADC</th><th class="n">Bend</th></tr>'
+      + rows.map((r) => `<tr><td>${escapeHtml(r.finger)}</td><td class="n">${r.raw}</td><td class="n">${r.bend}</td></tr>`).join('');
   }
 
   /** Explains where Web Bluetooth works. */

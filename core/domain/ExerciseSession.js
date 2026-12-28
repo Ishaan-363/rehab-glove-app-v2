@@ -31,7 +31,7 @@ export class ExerciseSession extends EventEmitter {
   constructor({ exerciseId, modeId, repsPerSet, phases = PHASES, now = () => new Date() }) {
     super();
     this.exercise = getExercise(exerciseId);
-    this.mode = MODES[this.exercise.fixedMode ?? modeId] ?? MODES.assist;
+    this.mode = MODES[this.exercise.fixedMode ?? modeId] ?? MODES.passive;   // older 'assist' sessions run as Passive
     this.repsPerSet = repsPerSet;
     this.totalReps = totalReps(this.exercise, repsPerSet);
     this.phases = phases;

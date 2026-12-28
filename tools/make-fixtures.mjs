@@ -14,7 +14,7 @@ const protocolFixture = {
   statusPacket: { hex: [...statusBytes].map((b) => b.toString(16).padStart(2, '0')).join(''), decoded: protocol.decodeStatusPacket(new DataView(statusBytes.buffer)) },
   commands: {
     targets: { input: [10.4, 120, -3, 50, 0], output: protocol.Commands.targets([10.4, 120, -3, 50, 0]) },
-    assist: protocol.Commands.mode('A'), stop: protocol.Commands.stop(), calibrateOpen: protocol.Commands.calibrate('open'), ping: protocol.Commands.ping(),
+    passive: protocol.Commands.mode('P'), stop: protocol.Commands.stop(), calibrateOpen: protocol.Commands.calibrate('open'), ping: protocol.Commands.ping(),
   },
 };
 
@@ -29,7 +29,7 @@ const recoveryFixture = {
   exampleSessions: generateExampleSessions({ end: new Date('2026-12-01T12:00:00Z') }),
 };
 
-const summary = { exercise: 'fist', mode: 'assist', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null };
+const summary = { exercise: 'fist', mode: 'passive', reps: 3, durationSec: 75, activeRange: [50, 60, null, 70, 80], assistPct: [10, 0, null, 5, 5], independence: null };
 const viewModelFixture = { summaryInput: summary, summaryViewModel: summaryViewModel(summary) };
 
 writeFileSync('fixtures/protocol.json', JSON.stringify(protocolFixture, null, 2));

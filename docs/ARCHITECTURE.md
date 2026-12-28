@@ -134,7 +134,8 @@ Only these checks feed recovery tracking: the Progress chart, the line of best f
 (`range(t) = A - (A - B)e^(-kt)`, fitted in `RecoveryModel.js`) and the time-to-goal estimate.
 Because it is the same unassisted test every time, the points are comparable from day to day, and
 each new check makes the fitted curve more reliable. Exercise data (active range, glove help) is
-still saved and shown, but no longer used for the estimate. Sessions stopped before the check, and
+still saved, but it is not shown or used for the estimate: the glove can't measure the motor's
+force, so splitting a movement into own effort and glove help is only an estimate. Sessions stopped before the check, and
 sessions saved before this change, add no point to the chart.
 
 ## Glove design: motors open, springs close
@@ -150,7 +151,7 @@ bent than its target.
 | `core/config.js` | Rep phases `open -> hold -> close -> rest`; `SAFETY.minBendPercent` (never pull a finger straighter than this) |
 | `core/domain/exercises.js` | Opening exercises: Open hand, Finger by finger, Thumb out. Older sessions keep readable names (`exerciseName`) |
 | `core/domain/ExerciseSession.js` | Targets go from 100 (relaxed) down to the open target and back; each rep records lowest bend, lowest own bend, highest bend |
-| `core/analytics/SessionSummarizer.js` | Own opening, share of the opening the glove did, independence from how much the other fingers moved |
+| `core/analytics/SessionSummarizer.js` | Saved per session: hand opening from the check, independence; also own opening and glove help (estimates, saved but not shown) |
 | `core/viewmodels/liveViewModel.js` | Live bars show opening % (100 - bend) |
 | `core/glove/SimulatedGlove.js` | Demo patient whose hand rests closed and opens part of the way |
 | `supabase/upgrade-2026-12.sql` | Allows the new exercise names and adds `hand_opening` to an existing database |
