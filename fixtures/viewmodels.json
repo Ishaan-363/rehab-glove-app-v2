@@ -1,7 +1,7 @@
 {
   "summaryInput": {
     "exercise": "fist",
-    "mode": "assist",
+    "mode": "passive",
     "reps": 3,
     "durationSec": 75,
     "activeRange": [
@@ -21,40 +21,30 @@
     "independence": null
   },
   "summaryViewModel": {
-    "title": "Full fist (earlier glove) · Assist",
+    "title": "Full fist (earlier glove) · Passive",
     "repsText": "3",
     "timeText": "1:15",
     "averageText": "–",
     "rows": [
       {
         "finger": "Thumb",
-        "openingText": "–",
-        "rangeText": "50%",
-        "helpText": "10%"
+        "openingText": "–"
       },
       {
         "finger": "Index",
-        "openingText": "–",
-        "rangeText": "60%",
-        "helpText": "0%"
+        "openingText": "–"
       },
       {
         "finger": "Middle",
-        "openingText": "–",
-        "rangeText": "–",
-        "helpText": "–"
+        "openingText": "–"
       },
       {
         "finger": "Ring",
-        "openingText": "–",
-        "rangeText": "70%",
-        "helpText": "5%"
+        "openingText": "–"
       },
       {
         "finger": "Pinky",
-        "openingText": "–",
-        "rangeText": "80%",
-        "helpText": "5%"
+        "openingText": "–"
       }
     ],
     "note": "The open-hand check wasn’t finished, so this session won’t add a point to the recovery chart."

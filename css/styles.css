@@ -1,21 +1,19 @@
 /* Rehab Glove: clinical dashboard look.
    Layout: dark sidebar (pages) + content area (Training tabs). On phones the sidebar becomes a top bar.
-   Colours: steel blue = the patient's own effort (and the main accent), amber = help from the glove. */
+   Colours: steel blue = finger opening and the main accent, amber = warnings and notes. */
 
 /* ================================================================ 1. Colours and type */
 :root{
   --bg:#F5F6F8; --surface:#FFFFFF; --sunk:#EEF1F4; --line:#DFE3E8;
   --ink:#1C2430; --muted:#5F6B7A;
-  --primary:#2B5C8A; --primary-soft:#E7EEF5;          /* own effort, buttons, links */
-  --assist:#C98A2B; --assist-soft:#F7EFE1;            /* help from the glove */
+  --primary:#2B5C8A; --primary-soft:#E7EEF5;          /* finger opening, buttons, links */
+  --assist:#C98A2B; --assist-soft:#F7EFE1;            /* warnings and notes */
   --danger:#B42318; --danger-ink:#FFFFFF; --ok:#2E7D4F;
   --side:#1A2230; --side-ink:#C5CDD8; --side-muted:#8A96A6; --side-active:#26303F;
   --glove:#FFFFFF; --tip:#3B4656;                     /* hand drawing */
   --f-body:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r:8px;
-  /* older names the drawings use */
-  --patient:var(--primary); --patient-soft:var(--primary-soft);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#11161D; --surface:#171E27; --sunk:#1F2732; --line:#2A3441;
@@ -174,9 +172,7 @@ td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabula
 .bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .bar{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .track{position:relative;width:100%;max-width:40px;height:180px;background:var(--sunk);border-radius:4px;overflow:hidden}
-.fill-p,.fill-a{position:absolute;left:0;right:0;bottom:0;height:0}
-.fill-p{background:var(--primary)}
-.fill-a{background:var(--assist)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--primary)}
 .tgt{position:absolute;left:-2px;right:-2px;height:0;border-top:2px dashed var(--ink);bottom:0;opacity:.6}
 .bar .val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1rem}
 .bar .nm{font-size:.78rem;color:var(--muted)}
@@ -184,8 +180,7 @@ td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabula
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);margin-top:14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
-.sw-patient{background:var(--primary)}
-.sw-assist{background:var(--assist)}
+.sw-open{background:var(--primary)}
 .sw.dash{height:0;border-top:2px dashed var(--ink);border-radius:0;width:16px}
 
 .ctl{display:flex;flex-direction:column;gap:14px}
@@ -215,12 +210,9 @@ td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabula
 .c-goal{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4}
 .c-goal-t{fill:var(--ink);font-family:var(--f-mono);font-size:11px}
 .c-goal-dot{fill:var(--ink)}
-.c-bar{fill:var(--assist)}
-.c-bar.saved{fill:var(--assist);opacity:.55}
 .proj{margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--primary-soft);border-left:3px solid var(--primary)}
 .proj b{font-size:1.05rem;font-weight:650}
 .proj .hint{margin-top:4px}
-.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 
 /* ================================================================ 7. Glove and Account tabs */
 .gl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -255,6 +247,6 @@ body:not(.locked)>.login{display:none}
   padding:10px 16px;border-radius:6px;font-weight:600;max-width:calc(100% - 32px);z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-@media (max-width:900px){.live-grid,.two-col,.gl-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.live-grid,.gl-grid{grid-template-columns:1fr}}
 @media (max-width:620px){.tiles{grid-template-columns:1fr}}
 @media (max-width:520px){.hand-wrap{grid-template-columns:1fr}.hand-svg{max-width:190px;margin:0 auto}}

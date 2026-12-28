@@ -55,14 +55,6 @@ export class ProgressService {
     return { points, ...projectToGoal(points, goal) };
   }
 
-  /** Average glove help per assisted session (range tests excluded: the glove never helps there). */
-  assistanceSeries() {
-    return this.sessions()
-      .filter((s) => s.exercise !== 'range' && s.mode !== 'active')
-      .map((s) => ({ value: average(s.assistPct), saved: !s.example, date: s.date }))
-      .filter((s) => s.value != null);
-  }
-
   /** Headline numbers for the tiles: latest hand opening and its change since the first check. */
   overview() {
     const sessions = this.sessions();

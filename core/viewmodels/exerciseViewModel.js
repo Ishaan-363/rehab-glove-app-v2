@@ -7,7 +7,7 @@ import { DASH, durationText, percentText } from './format.js';
  * Setup form: which modes can be picked for the chosen exercise.
  * @param preferredMode the mode the person last chose, restored when an exercise doesn't force one
  */
-export function setupViewModel({ exerciseId, reps, preferredMode = 'assist' }) {
+export function setupViewModel({ exerciseId, reps, preferredMode = 'passive' }) {
   const exercise = EXERCISES[exerciseId];
   const fixed = exercise.fixedMode;
   return {
@@ -59,15 +59,13 @@ export function summaryNote(summary) {
 export function summaryViewModel(summary) {
   const opening = summary.handOpening;
   return {
-    title: `${exerciseName(summary.exercise)} · ${MODES[summary.mode].name}${summary.stoppedEarly ? ' (stopped early)' : ''}`,
+    title: `${exerciseName(summary.exercise)} · ${MODES[summary.mode]?.name ?? 'Assist'}${summary.stoppedEarly ? ' (stopped early)' : ''}`,
     repsText: String(summary.reps),
     timeText: durationText(summary.durationSec),
     averageText: opening ? percentText(average(opening)) : DASH,
     rows: FINGERS.map((name, i) => ({
       finger: name,
       openingText: opening ? percentText(opening[i]) : DASH,
-      rangeText: percentText(summary.activeRange[i]),
-      helpText: percentText(summary.assistPct[i]),
     })),
     note: summaryNote(summary),
   };

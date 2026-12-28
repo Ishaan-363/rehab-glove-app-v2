@@ -11,6 +11,9 @@ import { average, clamp } from '../util.js';
  *   handOpening[i]  widest own opening for finger i in the open-hand check (null = check not done);
  *                   this is the recovery measurement
  *
+ * activeRange and assistPct are only estimates (the glove can't measure the motor's force), so the
+ * app no longer shows them; they are still saved so the database and older sessions stay the same.
+ *
  * Fingers the exercise does not target are null. Returns null if no rep was completed.
  */
 export function summarizeSession(session) {

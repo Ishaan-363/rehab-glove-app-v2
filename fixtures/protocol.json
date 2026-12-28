@@ -45,7 +45,7 @@
       ],
       "output": "T:10,100,0,50,0"
     },
-    "assist": "MODE:A",
+    "passive": "MODE:P",
     "stop": "STOP",
     "calibrateOpen": "CAL:OPEN",
     "ping": "PING"

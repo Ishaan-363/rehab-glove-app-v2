@@ -9,7 +9,7 @@ export const LEARN_CARDS = Object.freeze([
   {
     tag: 'How recovery works',
     title: 'Your own effort matters',
-    body: 'Movements you start yourself generally help more than movements done for you. That is why Assist mode waits for you to try first and only helps you finish.',
+    body: 'Movements you start yourself generally help more than movements done for you. Try to open your hand along with the glove in Passive mode, and use On my own mode when you can.',
   },
   {
     tag: 'Common changes',
@@ -24,7 +24,7 @@ export const LEARN_CARDS = Object.freeze([
   {
     tag: 'Practice',
     title: 'What the numbers mean',
-    body: 'Every exercise ends with an open-hand check: the motors turn off, you make a loose fist, then open as wide as you can, three times. The widest opening is your recovery number, and the Progress chart draws a line of best fit through these checks. Glove help is how much of each movement the glove finished; it should shrink over time.',
+    body: 'Every exercise ends with an open-hand check: the motors turn off, you make a loose fist, then open as wide as you can, three times. The widest opening is your recovery number, and the Progress chart draws a line of best fit through these checks.',
   },
   {
     tag: 'Safety',

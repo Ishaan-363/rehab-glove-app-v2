@@ -73,7 +73,7 @@ test('check: guide targets are relaxed, a loose fist, then open', () => {
 
 // ---------------------------------------------------------------- inside an exercise
 test('session: after the last rep the check runs with the motors off', () => {
-  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3, phases: QUICK_REP });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3, phases: QUICK_REP });
   const events = [];
   session.on('check', () => events.push('check'));
   session.on('complete', () => events.push('complete'));
@@ -91,7 +91,7 @@ test('session: after the last rep the check runs with the motors off', () => {
 });
 
 test('session: finishes after the check, with the opening saved', () => {
-  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3, phases: QUICK_REP });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3, phases: QUICK_REP });
   for (let i = 0; i < 400 && !session.finished; i++) {
     if (session.check?.waiting) session.continueCheck();
     session.advance(0.1);
@@ -103,12 +103,12 @@ test('session: finishes after the check, with the opening saved', () => {
 });
 
 test('session: stopping before the check gives no opening; stopping during it keeps finished tries', () => {
-  const early = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3, phases: QUICK_REP });
+  const early = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3, phases: QUICK_REP });
   early.advance(1);
   early.stop();
   assert.equal(early.handOpening, null);
 
-  const late = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3, phases: QUICK_REP });
+  const late = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3, phases: QUICK_REP });
   for (let i = 0; i < 6.1 / 0.1 + 8.5 / 0.1; i++) {        // reps + one full try
     if (late.check?.waiting) late.continueCheck();
     late.advance(0.1);
@@ -119,7 +119,7 @@ test('session: stopping before the check gives no opening; stopping during it ke
 });
 
 test('running screen and summary text for the check', () => {
-  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3, phases: QUICK_REP });
+  const session = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3, phases: QUICK_REP });
   assert.equal(runningLabel(session), 'Rep 1 of 3');
   for (let i = 0; i < 61; i++) session.advance(0.1);
   assert.equal(runningLabel(session), 'Open-hand check · try 1 of 3');
@@ -137,7 +137,7 @@ test('recoveryValue uses the open-hand check only', () => {
 test('progress: sessions without a check add no point to the chart', () => {
   const core = createRehabCore({ store: new MemoryStore() });
   core.app.setShowExamples(false);
-  const base = { exercise: 'open', mode: 'assist', reps: 3, durationSec: 60, activeRange: [50, 50, 50, 50, 50], assistPct: [20, 20, 20, 20, 20], independence: null };
+  const base = { exercise: 'open', mode: 'passive', reps: 3, durationSec: 60, activeRange: [50, 50, 50, 50, 50], assistPct: [20, 20, 20, 20, 20], independence: null };
   core.repos.sessions.add({ ...base, date: '2026-12-01T12:00:00Z', handOpening: [40, 40, 40, 40, 40] });
   core.repos.sessions.add({ ...base, date: '2026-12-02T12:00:00Z', handOpening: null });
   core.repos.sessions.add({ ...base, date: '2026-12-03T12:00:00Z', handOpening: [50, 50, 50, 50, 50] });
@@ -154,7 +154,7 @@ test('real glove: the motors are switched off (MODE:R) for the check, and no tar
   core.app.start('ble');
   await core.app.connectGlove();
   transport.push(BLE_UUID.fingerData, protocol.encodeFingerPacket({ bend: [10, 20, 30, 40, 50], patient: [5, 10, 15, 20, 25], raw: [1, 2, 3, 4, 5] }));
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   let t = 0;
   while (!core.app.session.check) core.app.tick((t += 50));
   await new Promise((r) => setTimeout(r, 10));
@@ -168,7 +168,7 @@ test('real glove: the motors are switched off (MODE:R) for the check, and no tar
 
 test('database rows keep the check result (and null when there was no check)', async () => {
   const { sessionToRow, rowToSession } = await import('../core/sync/rowMapping.js');
-  const session = { id: 'a', date: '2026-12-01T12:00:00.000Z', exercise: 'open', mode: 'assist', reps: 3, durationSec: 60,
+  const session = { id: 'a', date: '2026-12-01T12:00:00.000Z', exercise: 'open', mode: 'passive', reps: 3, durationSec: 60,
     activeRange: [1, 2, 3, 4, 5], assistPct: [0, 0, 0, 0, 0], independence: null, handOpening: [60.4, 70, 80, 70, 69.6] };
   const row = sessionToRow(session, 'user-1');
   assert.deepEqual(row.hand_opening, [60, 70, 80, 70, 70]);
@@ -180,7 +180,7 @@ test('database rows keep the check result (and null when there was no check)', a
 test('the step where the last rep ends and the check begins gives valid targets and readings', () => {
   const core = createRehabCore({ store: new MemoryStore() });
   core.app.start('demo');
-  core.app.startExercise({ exerciseId: 'open', modeId: 'assist', repsPerSet: 3 });
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   let t = 0;
   while (core.app.session) {
     if (core.app.session.check?.waiting) core.app.continueCheck();

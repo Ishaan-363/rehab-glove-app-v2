@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { approach, isStuck } from '../core/glove/SimulatedGlove.js';
+import { approach } from '../core/glove/SimulatedGlove.js';
 import { exampleAssist, exampleRange } from '../core/data/exampleSessions.js';
 import { activeRange, assistPercent, repsForFinger } from '../core/analytics/SessionSummarizer.js';
 import { fitForRate, logGridRate, sumSquaredError } from '../core/analytics/RecoveryModel.js';
@@ -16,13 +16,6 @@ test('approach moves part way toward the goal, and never past it', () => {
   assert.equal(approach(0, 100, 0.5, 1), 50);
   assert.equal(approach(0, 100, 5, 1), 100);
   assert.equal(approach(80, 20, 0, 1), 80);
-});
-
-test('isStuck is true late in the opening phase and during hold', () => {
-  assert.equal(isStuck({ phase: 'open', phaseTime: 0.5 }), false);
-  assert.equal(isStuck({ phase: 'open', phaseTime: 1.5 }), true);
-  assert.equal(isStuck({ phase: 'hold', phaseTime: 0 }), true);
-  assert.equal(isStuck({ phase: 'close', phaseTime: 3 }), false);
 });
 
 // ---------------------------------------------------------------- example history
@@ -126,10 +119,10 @@ test('fingerChipsViewModel marks only the chosen chip', () => {
   assert.deepEqual(chips.filter((c) => c.selected).map((c) => c.value), [2]);
 });
 
-test('historyRowViewModel shows the hand opening, and a dash for help in active-range sessions', () => {
+test('historyRowViewModel shows the hand opening and no glove-help column', () => {
   const row = historyRowViewModel({ date: '2026-11-01T12:00:00Z', exercise: 'open', mode: 'active', activeRange: [50, 60, 70, 80, 90], assistPct: [0, 0, 0, 0, 0], handOpening: [60, 70, 80, 70, 70] });
   assert.equal(row.range, '70%');
-  assert.equal(row.help, '–');
+  assert.equal(row.help, undefined);
   assert.equal(row.tag, 'Saved');
 });
 

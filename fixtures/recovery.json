@@ -51,7 +51,7 @@
     {
       "date": "2026-10-22T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 495,
       "activeRange": [
@@ -81,7 +81,7 @@
     {
       "date": "2026-10-24T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 336,
       "activeRange": [
@@ -111,7 +111,7 @@
     {
       "date": "2026-10-26T20:00:00.000Z",
       "exercise": "lift",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 402,
       "activeRange": [
@@ -141,7 +141,7 @@
     {
       "date": "2026-10-28T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 300,
       "activeRange": [
@@ -171,7 +171,7 @@
     {
       "date": "2026-10-30T20:00:00.000Z",
       "exercise": "thumb",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 477,
       "activeRange": [
@@ -201,7 +201,7 @@
     {
       "date": "2026-11-01T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 341,
       "activeRange": [
@@ -231,7 +231,7 @@
     {
       "date": "2026-11-04T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 437,
       "activeRange": [
@@ -261,7 +261,7 @@
     {
       "date": "2026-11-06T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 497,
       "activeRange": [
@@ -291,7 +291,7 @@
     {
       "date": "2026-11-08T20:00:00.000Z",
       "exercise": "lift",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 453,
       "activeRange": [
@@ -321,7 +321,7 @@
     {
       "date": "2026-11-11T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 386,
       "activeRange": [
@@ -351,7 +351,7 @@
     {
       "date": "2026-11-13T20:00:00.000Z",
       "exercise": "thumb",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 412,
       "activeRange": [
@@ -381,7 +381,7 @@
     {
       "date": "2026-11-15T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 302,
       "activeRange": [
@@ -411,7 +411,7 @@
     {
       "date": "2026-11-18T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 312,
       "activeRange": [
@@ -441,7 +441,7 @@
     {
       "date": "2026-11-20T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 416,
       "activeRange": [
@@ -471,7 +471,7 @@
     {
       "date": "2026-11-22T20:00:00.000Z",
       "exercise": "lift",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 466,
       "activeRange": [
@@ -501,7 +501,7 @@
     {
       "date": "2026-11-25T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 377,
       "activeRange": [
@@ -531,7 +531,7 @@
     {
       "date": "2026-11-27T20:00:00.000Z",
       "exercise": "thumb",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 319,
       "activeRange": [
@@ -561,7 +561,7 @@
     {
       "date": "2026-11-29T20:00:00.000Z",
       "exercise": "open",
-      "mode": "assist",
+      "mode": "passive",
       "reps": 10,
       "durationSec": 330,
       "activeRange": [

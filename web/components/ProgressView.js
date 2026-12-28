@@ -1,5 +1,5 @@
 import { PROJECTION } from '../../core/index.js';
-import { assistChartSvg, rangeChartSvg } from './charts.js';
+import { rangeChartSvg } from './charts.js';
 import { elements, escapeHtml, View } from './dom.js';
 
 /**
@@ -12,7 +12,7 @@ export class ProgressView extends View {
     super();
     this.el = elements({
       showExamples: 'showEx', latest: 'tLatest', change: 'tChange', count: 'tCount', span: 'tSpan',
-      chips: 'fChips', goal: 'goalIn', rangeChart: 'romChart', projection: 'projBox', assistChart: 'asChart', history: 'histTable',
+      chips: 'fChips', goal: 'goalIn', rangeChart: 'romChart', projection: 'projBox', history: 'histTable',
     });
     this.el.goal.min = PROJECTION.minGoal;
     this.el.goal.max = PROJECTION.maxGoal;
@@ -24,7 +24,7 @@ export class ProgressView extends View {
     });
   }
 
-  /** Draws the tiles, chips, both charts, the projection text and the history table. */
+  /** Draws the tiles, chips, the chart, the projection text and the history table. */
   render(vm, { showExamples }) {
     const { el } = this;
     el.showExamples.checked = showExamples;
@@ -37,11 +37,10 @@ export class ProgressView extends View {
       .map((c) => `<button class="fchip" data-finger="${c.value}" aria-pressed="${c.selected}">${escapeHtml(c.label)}</button>`).join('');
     el.rangeChart.innerHTML = rangeChartSvg(vm.rangeChart);
     el.projection.innerHTML = `<b>${escapeHtml(vm.projection.headline)}</b><p class="hint">${escapeHtml(vm.projection.detail)}</p>`;
-    el.assistChart.innerHTML = assistChartSvg(vm.assistChart);
-    el.history.innerHTML = '<tr><th>Date</th><th>Exercise</th><th class="n">Opening</th><th class="n">Help</th><th></th></tr>'
+    el.history.innerHTML = '<tr><th>Date</th><th>Exercise</th><th class="n">Hand opening</th><th></th></tr>'
       + (vm.history.length
-        ? vm.history.map((r) => `<tr><td>${r.date}</td><td>${escapeHtml(r.exercise)}</td><td class="n">${r.range}</td><td class="n">${r.help}</td>`
+        ? vm.history.map((r) => `<tr><td>${r.date}</td><td>${escapeHtml(r.exercise)}</td><td class="n">${r.range}</td>`
           + `<td><span class="chip ${r.tag === 'Saved' ? 'saved' : ''}">${r.tag}</span></td></tr>`).join('')
-        : `<tr><td colspan="5" class="muted">${vm.historyEmptyText}</td></tr>`);
+        : `<tr><td colspan="4" class="muted">${vm.historyEmptyText}</td></tr>`);
   }
 }

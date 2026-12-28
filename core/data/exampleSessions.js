@@ -36,7 +36,7 @@ function exampleSession(start, day, index, rand) {
   return {
     date: new Date(start.getTime() + day * DAY_MS).toISOString(),
     exercise,
-    mode: 'assist',
+    mode: 'passive',
     reps: 10,
     durationSec: 300 + Math.round(rand() * 200),
     activeRange: exercise === 'thumb' ? thumbOnly(range) : range,

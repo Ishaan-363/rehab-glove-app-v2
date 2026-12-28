@@ -66,7 +66,7 @@ Finger data    ${BLE_UUID.fingerData}   notify, 20 bytes, ~20 times a second
   [5..9]   own effort %  bend reached before the glove started helping
   [10..19] raw ADC       5 x uint16, little-endian
 Status         ${BLE_UUID.status}   notify, 4 bytes, every 500 ms
-  [0] battery % (255 = unknown)  [1] mode 0 idle,1 passive,2 assist,3 on-my-own
+  [0] battery % (255 = unknown)  [1] mode 0 idle,1 passive,3 on-my-own
   [2] flags bit0 = emergency stop pressed   [3] stalled-finger bitmask
 Commands       ${BLE_UUID.command}   write, UTF-8 text
   MODE:I | MODE:P | MODE:A | MODE:R     T:t,i,m,r,p  (targets 0-100)

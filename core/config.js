@@ -13,7 +13,6 @@ export const BLE_UUID = Object.freeze({
 
 /** Glove modes. `code` is the letter sent in the MODE: command. */
 export const MODES = Object.freeze({
-  assist: Object.freeze({ id: 'assist', name: 'Assist', code: 'A', gloveHelps: true }),
   passive: Object.freeze({ id: 'passive', name: 'Passive', code: 'P', gloveHelps: true }),
   active: Object.freeze({ id: 'active', name: 'On my own', code: 'R', gloveHelps: false }),
 });
