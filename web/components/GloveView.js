@@ -1,8 +1,8 @@
-import { protocol } from '../../core/index.js';
+import { HAND_QUESTIONS, protocol } from '../../core/index.js';
 import { elements, escapeHtml, View } from './dom.js';
 
 /**
- * Glove tab: source, connection, calibration, live sensor table, patient profile.
+ * Glove tab: source, connection, calibration, live sensor table, patient profile, hand questions.
  * Events: 'sourceChange' ('demo'|'ble'), 'connect', 'resetFlags', 'calibrate' ('open'|'fist'), 'profileChange' (patch)
  */
 export class GloveView extends View {
@@ -12,8 +12,9 @@ export class GloveView extends View {
     this.el = elements({
       connect: 'connectBtn', help: 'bleHelp', status: 'kvStatus', battery: 'kvBatt', estop: 'kvEstop', stall: 'kvStall', reset: 'resetBtn',
       calOpenRow: 'cal1', calFistRow: 'cal2', calOpen: 'calOpen', calFist: 'calFist', calNote: 'calNote',
-      raw: 'rawTable', name: 'pName', protocol: 'protoPre',
+      raw: 'rawTable', name: 'pName', protocol: 'protoPre', questions: 'hqFields', plan: 'hqResult',
     });
+    this.#buildQuestions();
     this.el.protocol.textContent = protocol.describeProtocol();
     document.querySelectorAll('input[name="src"]').forEach((r) => r.addEventListener('change', (e) => this.emit('sourceChange', e.target.value)));
     document.querySelectorAll('input[name="hand"]').forEach((r) => r.addEventListener('change', (e) => this.emit('profileChange', { hand: e.target.value })));
@@ -24,11 +25,35 @@ export class GloveView extends View {
     this.el.calFist.addEventListener('click', () => this.emit('calibrate', 'fist'));
   }
 
-  /** Shows the profile's name and hand. */
-  setProfile({ name, hand }) {
+  /** Draws one drop-down per hand question; any change sends all the answers as a profile change. */
+  #buildQuestions() {
+    this.el.questions.innerHTML = HAND_QUESTIONS.map((q) => `<div class="field"><label for="hq-${q.id}">${escapeHtml(q.text)}</label>`
+      + `<select id="hq-${q.id}" data-question="${q.id}"><option value="">Choose an answer</option>`
+      + q.options.map(([value, label]) => `<option value="${value}">${escapeHtml(label)}</option>`).join('')
+      + '</select></div>').join('');
+    this.el.questions.addEventListener('change', () => this.emit('profileChange', { answers: this.#answers() }));
+  }
+
+  /** The answers picked in the drop-downs, e.g. { since: 'over12', pain: 'no' } (unanswered ones left out). */
+  #answers() {
+    const picked = [...this.el.questions.querySelectorAll('select')].filter((s) => s.value);
+    return Object.fromEntries(picked.map((s) => [s.dataset.question, s.value]));
+  }
+
+  /** Shows the profile's name, hand and hand-question answers. */
+  setProfile({ name, hand, answers }) {
     if (this.el.name.value !== name) this.el.name.value = name;   // don't move the caret while typing
     const radio = document.getElementById(`h-${hand}`);
     if (radio) radio.checked = true;
+    for (const select of this.el.questions.querySelectorAll('select')) select.value = answers?.[select.dataset.question] ?? '';
+  }
+
+  /** @param vm openingPlanViewModel(plan): the starting level, any warning, and each finger's limit. */
+  renderOpeningPlan(vm) {
+    this.el.plan.className = `plan plan-${vm.tone}`;
+    this.el.plan.innerHTML = `<b>${escapeHtml(vm.levelText)}</b>`
+      + (vm.warning ? `<p>${escapeHtml(vm.warning)}</p>` : '')
+      + `<p>${escapeHtml(vm.limitsText)}</p>`;
   }
 
   /** @param vm gloveStatusViewModel(glove) */

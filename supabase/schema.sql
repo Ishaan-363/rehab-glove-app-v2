@@ -50,6 +50,7 @@ create table if not exists public.profiles (
   display_name text,                                  -- use a participant ID (e.g. P1), not a real name
   hand        text not null default 'right' check (hand in ('left', 'right')),
   goal        smallint not null default 80 check (goal between 30 and 100),
+  hand_answers jsonb,                                 -- answers to the hand questions (sets how far the glove opens)
   updated_at  timestamptz not null default now()
 );
 

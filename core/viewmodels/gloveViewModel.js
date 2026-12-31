@@ -1,4 +1,4 @@
-import { FINGERS } from '../config.js';
+import { FINGERS, OPENING_LIMIT } from '../config.js';
 import { DASH } from './format.js';
 
 /** '87%', or '–' when the battery level is unknown. */
@@ -37,7 +37,7 @@ export function gloveStatusViewModel(glove) {
 
 /** Which calibration steps are done, and the note under them. */
 export function calibrationViewModel({ open, fist }) {
-  return { open, fist, note: open && fist ? 'Calibrated for this session.' : 'Not calibrated this session.' };
+  return { open, fist, note: open && fist ? 'Open and fist recorded. The glove keeps this calibration.' : 'Not recorded since the app opened. The glove keeps its last calibration.' };
 }
 
 /** Live sensor table rows. */
@@ -47,4 +47,32 @@ export function readingsViewModel({ raw, bend }) {
     raw: String(raw[i]),
     bend: `${Math.round(bend[i])}%`,
   }));
+}
+
+/**
+ * Text for the hand questions panel and the exercise setup.
+ *   levelText   the starting level, or a reminder to answer the questions
+ *   warning     see-a-therapist or ask-your-doctor text (null when none)
+ *   limitsText  how far the glove opens each finger in the next exercise
+ *   tone        'ok' | 'warn' | 'bad', for colouring the panel
+ */
+export function openingPlanViewModel(plan) {
+  const levelText = plan.complete
+    ? `Starting level ${plan.level}: the glove opens the fingers up to ${OPENING_LIMIT.levels[plan.level]}% at first.`
+    : `Answer all four questions. Until then the glove uses level ${plan.level} and opens the fingers only up to ${OPENING_LIMIT.levels[plan.level]}%.`;
+  return {
+    levelText,
+    warning: planWarning(plan),
+    limitsText: plan.stop
+      ? 'The glove won\u2019t move the fingers. Use On my own mode to measure only.'
+      : `Glove opens up to: ${FINGERS.map((f, i) => `${f} ${plan.limits[i]}%`).join(' \u00b7 ')}`,
+    tone: plan.stop ? 'bad' : (plan.needsOk || !plan.complete ? 'warn' : 'ok'),
+  };
+}
+
+/** The safety message for the answers, if any. */
+function planWarning(plan) {
+  if (plan.stop) return 'Don\u2019t use the glove\u2019s motors yet: the fingers can\u2019t be opened or opening them hurts. See a therapist first.';
+  if (plan.needsOk) return 'The stroke was less than 3 months ago, so get a doctor\u2019s or therapist\u2019s OK before using the glove.';
+  return null;
 }

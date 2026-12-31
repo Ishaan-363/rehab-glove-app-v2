@@ -1,6 +1,7 @@
 import { summarizeSession } from './analytics/SessionSummarizer.js';
 import { MODES, TIMING } from './config.js';
 import { ExerciseSession } from './domain/ExerciseSession.js';
+import { openingPlan } from './domain/openingLimits.js';
 import { EventEmitter } from './events.js';
 import { BluetoothUnavailableError, NoDeviceSelectedError } from './glove/errors.js';
 import { MESSAGES } from './strings.js';
@@ -52,6 +53,8 @@ export class AppCore extends EventEmitter {
   get calibration() { return { ...this.#calibration }; }
   /** The patient's profile: name, hand and goal. */
   get profile() { return this.repos.profile.get(); }
+  /** How far the glove may open each finger next exercise, from the hand questions and the last open-hand check. */
+  get openingPlan() { return openingPlan(this.profile.answers, this.repos.sessions.list()); }
   /** Whether the Progress tab includes the example history. */
   get showExamples() { return this.repos.settings.showExamples; }
 
@@ -126,7 +129,10 @@ export class AppCore extends EventEmitter {
     if (!glove.isConnected) return this.#notice(MESSAGES.connectFirst, 'warn');
     if (glove.status.estop) return this.#notice(MESSAGES.estopPressed, 'warn');
 
-    const session = new ExerciseSession({ exerciseId, modeId, repsPerSet });
+    const plan = this.openingPlan;
+    if (plan.stop && MODES[modeId]?.gloveHelps) return this.#notice(MESSAGES.motorsNotAdvised, 'warn');
+
+    const session = new ExerciseSession({ exerciseId, modeId, repsPerSet, openingLimits: plan.limits });
     session.on('phase', (s) => this.emit('session', { type: 'update', session: s }));
     session.on('rep', (s) => this.emit('session', { type: 'update', session: s }));
     session.on('check', (s) => this.#startCheck(s));

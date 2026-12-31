@@ -131,7 +131,7 @@ test('profile: the account\'s saved profile wins on sign-in', async () => {
   cloud.profiles.set('u2', { name: 'P2', hand: 'left', goal: 70 });
   cloud.signInAs('u2');
   await profile.setUser(cloud.user);
-  assert.deepEqual(profile.get(), { name: 'P2', hand: 'left', goal: 70 });
+  assert.deepEqual(profile.get(), { name: 'P2', hand: 'left', goal: 70, answers: null });
 });
 
 test('profile: each account keeps its own profile; a new account never inherits another person\'s', async () => {
@@ -150,7 +150,7 @@ test('profile: each account keeps its own profile; a new account never inherits 
 
   cloud.signInAs('u1');                                  // the first person comes back
   await profile.setUser(cloud.user);
-  assert.deepEqual(profile.get(), { name: 'P1', hand: 'left', goal: 90 });
+  assert.deepEqual(profile.get(), { name: 'P1', hand: 'left', goal: 90, answers: null });
 
   cloud.user = null;                                     // signed out: back to the device's own profile
   await profile.setUser(null);

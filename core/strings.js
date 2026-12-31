@@ -14,6 +14,7 @@ export const MESSAGES = Object.freeze({
   fistRecorded: 'Fist recorded.',
   flagsCleared: 'Flags cleared.',
   sessionSaved: 'Saved. See it on the Progress tab.',
+  motorsNotAdvised: 'From the hand questions, the glove shouldn\u2019t move your fingers yet. See a therapist first, or use On my own mode.',
   nothingRecorded: 'Stopped before a full repetition, so nothing was recorded.',
   signedIn: 'Signed in. Syncing your sessions…',
   signedOut: 'Signed out. Your sessions are safe in your account.',

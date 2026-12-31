@@ -68,12 +68,13 @@ export const getExercise = (id) => {
 
 /**
  * Bend % to reach at the most open point of one rep. Fingers not worked in this rep get 100
- * (no opening asked, so the motor stays slack). Never below the safety limit.
+ * (no opening asked, so the motor stays slack). Never below the safety limit, and never more open
+ * than the finger's opening limit (opening %, from the hand questions and the last check).
  */
-export function openTargets(exercise, focus) {
+export function openTargets(exercise, focus, limits = null) {
   return exercise.openTargets.map((bend, i) => {
     if (bend == null || !exercise.isTargeted(i, focus)) return 100;
-    return Math.max(bend, SAFETY.minBendPercent);
+    return Math.max(bend, SAFETY.minBendPercent, 100 - (limits?.[i] ?? 100));
   });
 }
 

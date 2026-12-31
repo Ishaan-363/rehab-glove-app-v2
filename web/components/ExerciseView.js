@@ -21,7 +21,7 @@ export class ExerciseView extends View {
       runLabel: 'runLabel', prompt: 'prompt', phaseFill: 'phaseFill', runTime: 'runTime', runMode: 'runMode', runReps: 'runReps', stop: 'stopBtn',
       continueCheck: 'checkContinueBtn',
       sumTitle: 'sumTitle', sumReps: 'sumReps', sumTime: 'sumTime', sumAvg: 'sumAvg', sumTable: 'sumTable', sumNote: 'sumInd',
-      save: 'saveBtn', discard: 'discardBtn',
+      save: 'saveBtn', discard: 'discardBtn', limitNote: 'limitNote',
     });
     this.modeInputs = [...document.querySelectorAll('input[name="mode"]')];
     this.#listenToSetupForm();
@@ -70,6 +70,12 @@ export class ExerciseView extends View {
       input.disabled = m.disabled;
       input.checked = m.selected;
     }
+  }
+
+  /** @param vm openingPlanViewModel(plan): shows how far the glove will open each finger, and any warning. */
+  renderOpeningPlan(vm) {
+    this.el.limitNote.textContent = `${vm.warning ? `${vm.warning} ` : ''}${vm.limitsText}. Change it with the hand questions on the Glove tab.`;
+    this.el.limitNote.classList.toggle('limit-warn', vm.tone !== 'ok');
   }
 
   /** Shows one pane: 'idle', 'run' or 'summary'. */

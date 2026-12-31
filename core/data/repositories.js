@@ -1,4 +1,5 @@
 import { DEFAULT_PROFILE, PROJECTION, STORAGE_KEYS } from '../config.js';
+import { normalizeAnswers } from '../domain/openingLimits.js';
 import { clamp } from '../util.js';
 
 /** A unique id for a saved session. */
@@ -69,7 +70,7 @@ export class SessionRepository {
 }
 
 /**
- * Patient profile: name, hand wearing the glove, range-of-motion goal.
+ * Patient profile: name, hand wearing the glove, range-of-motion goal, answers to the hand questions.
  * `key` lets each signed-in account keep its own profile on a shared device.
  */
 export class ProfileRepository {
@@ -84,12 +85,13 @@ export class ProfileRepository {
     this.#profile = ProfileRepository.normalize({ ...DEFAULT_PROFILE, ...storage.get(key, {}) });
   }
 
-  /** Makes sure name, hand and goal are valid (goal kept within the allowed range). */
+  /** Makes sure name, hand, goal and hand-question answers are valid (goal kept within the allowed range). */
   static normalize(p) {
     return {
       name: typeof p.name === 'string' ? p.name : DEFAULT_PROFILE.name,
       hand: p.hand === 'left' ? 'left' : 'right',
       goal: clamp(Math.round(Number(p.goal) || DEFAULT_PROFILE.goal), PROJECTION.minGoal, PROJECTION.maxGoal),
+      answers: normalizeAnswers(p.answers),
     };
   }
 

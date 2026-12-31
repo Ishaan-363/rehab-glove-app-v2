@@ -53,4 +53,5 @@ The schema turns on **row-level security**: the database itself only lets each s
 | *Confirm your email first* | Click the link in the confirmation email, or turn off **Confirm email** while testing. |
 | *permission denied for table sessions* | The tables have no access granted (newer Supabase projects don't add it automatically). Run the latest `supabase/schema.sql` again; its last lines grant access to signed-in users. |
 | *Could not find the 'hand_opening' column* | Your database is from before the open-hand check. Run this once in the SQL Editor: `alter table public.sessions add column if not exists hand_opening smallint[];` |
+| *Could not find the 'hand_answers' column* (or the hand questions don't save to your account) | Your database is from before the hand questions. Run `supabase/upgrade-2027-01.sql` once in the SQL Editor. |
 | Pill says **Sync failed** | Read the message on the Account tab. Sessions stay safe on the device; click **Sync now** when it's fixed. A message about *row-level security* usually means the schema wasn't run. |
