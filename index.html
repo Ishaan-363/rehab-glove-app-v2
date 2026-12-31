@@ -76,6 +76,10 @@
 <!-- ============ EXERCISE ============ -->
 <section id="tab-live" role="tabpanel">
   <div class="note" id="demoNote"><b>Demo glove.</b> Finger readings are simulated so you can try every feature. Connect the real glove on the Glove tab.</div>
+  <div class="setup-card" id="setupCard" hidden>
+    <h2>Before the first exercise</h2>
+    <ol class="setup-steps" id="setupSteps"></ol>
+  </div>
   <div class="live-grid">
     <div class="panel">
       <div class="hand-wrap">
@@ -209,14 +213,14 @@
       <button class="btn ghost" id="resetBtn">Clear stop and stall flags</button>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="calPanel">
       <h2>Calibrate</h2>
       <p class="hint">Do this once when the glove is first fitted, and again only if a sensor moves. The glove remembers it. Recalibrating changes what 0% and 100% mean, so recovery numbers before and after can't be compared.</p>
       <ol class="steps">
         <li id="cal1"><span class="n">1</span><span>Gently hold the fingers fully open (help them if needed, never force)</span><button class="btn ghost" id="calOpen">Record</button></li>
         <li id="cal2"><span class="n">2</span><span>Make a gentle, comfortable fist</span><button class="btn ghost" id="calFist">Record</button></li>
       </ol>
-      <p class="hint" id="calNote">Not recorded since the app opened. The glove keeps its last calibration.</p>
+      <p class="hint" id="calNote">Not calibrated yet. Do this before the first exercise.</p>
     </div>
 
     <div class="panel">
@@ -236,7 +240,7 @@
       <p class="hint">Saved on this device, and in your account when you are signed in.</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="hqPanel">
       <h2>Hand questions</h2>
       <p class="hint">Four quick questions set how far the glove opens the fingers at first. The most cautious answer wins. After that, each finger may open 10 points further than it did on its own in the last open-hand check, up to 90%.</p>
       <div id="hqFields"></div>

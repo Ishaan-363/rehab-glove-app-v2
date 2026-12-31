@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { EXERCISES, ExerciseSession, MemoryStore, createRehabCore, openTargets, openingPlanViewModel } from '../core/index.js';
+import {
+  EXERCISES, ExerciseSession, FakeBleTransport, MemoryStore, calibrationViewModel, createRehabCore, openTargets, openingPlanViewModel,
+  setupChecklistViewModel,
+} from '../core/index.js';
 import {
   fingerLimits, latestHandOpening, motorsNotAdvised, needsDoctorOk, normalizeAnswers, openingPlan, startingLevel,
 } from '../core/domain/openingLimits.js';
@@ -115,4 +118,47 @@ test('answers are saved in the profile and sent to the database only once answer
   // a database without the new column leaves the answers on the device alone
   assert.equal('answers' in rowToProfile({ display_name: 'P1', hand: 'left', goal: 80 }), false);
   assert.deepEqual(rowToProfile({ display_name: 'P1', hand: 'left', goal: 80, hand_answers: answers() }).answers, answers());
+});
+
+// ---------------------------------------------------------------- setup checklist and calibration
+test('setup checklist: shown until the glove is calibrated and the questions are answered', () => {
+  const unanswered = openingPlan(null, []);
+  const answered = openingPlan(answers(), []);
+  let vm = setupChecklistViewModel({ plan: unanswered, calibration: { savedAt: null }, demo: false });
+  assert.equal(vm.visible, true);
+  assert.deepEqual(vm.steps.map((s) => [s.id, s.done]), [['calibrate', false], ['questions', false]]);
+  vm = setupChecklistViewModel({ plan: answered, calibration: { savedAt: '2026-12-30T12:00:00Z' }, demo: false });
+  assert.equal(vm.visible, false);
+  vm = setupChecklistViewModel({ plan: unanswered, calibration: { savedAt: null }, demo: true });
+  assert.equal(vm.steps[0].done, true, 'the demo glove needs no calibration');
+  assert.match(vm.steps[0].detail, /demo/);
+});
+
+test('calibration is remembered once open and fist are both recorded', () => {
+  const core = createRehabCore({ store: new MemoryStore() });
+  core.app.start('demo');
+  assert.equal(core.app.calibration.savedAt, null);
+  assert.equal(calibrationViewModel(core.app.calibration).needed, true);
+  core.app.calibrate('open');
+  assert.equal(core.app.calibration.savedAt, null, 'open alone is not enough');
+  core.app.calibrate('fist');
+  assert.ok(core.app.calibration.savedAt);
+  const vm = calibrationViewModel(core.app.calibration);
+  assert.equal(vm.needed, false);
+  assert.match(vm.note, /only redo it if a sensor moves/);
+});
+
+test('a real glove won\'t move the fingers until it has been calibrated; On my own mode still works', async () => {
+  const core = createRehabCore({ store: new MemoryStore(), bleTransport: new FakeBleTransport() });
+  core.app.start('ble');
+  await core.app.connectGlove();
+  const notices = [];
+  core.app.on('notice', (n) => notices.push(n.text));
+  core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
+  assert.equal(core.app.session, null);
+  assert.match(notices.at(-1), /Calibrate the glove first/);
+  core.app.startExercise({ exerciseId: 'open', modeId: 'active', repsPerSet: 3 });
+  assert.ok(core.app.session);
+  core.app.stopExercise();
+  core.app.glove.disconnect?.();
 });

@@ -1,5 +1,5 @@
 import {
-  TIMING, accountViewModel, loginViewModel, calibrationViewModel, gloveStatusViewModel, headerViewModel, liveFingersViewModel, openingPlanViewModel,
+  TIMING, accountViewModel, loginViewModel, calibrationViewModel, gloveStatusViewModel, headerViewModel, liveFingersViewModel, openingPlanViewModel, setupChecklistViewModel,
   progressViewModel, readingsViewModel, runningViewModel, summaryViewModel,
 } from '../core/index.js';
 
@@ -46,8 +46,8 @@ export class WebApp {
   /** Redraws the header and Glove tab when the glove, calibration or profile change. */
   #showGloveChanges(app) {
     const v = this.views;
-    app.on('glove', (glove) => { this.#renderHeader(); v.glove.renderStatus(gloveStatusViewModel(glove)); });
-    app.on('calibration', (c) => v.glove.renderCalibration(calibrationViewModel(c)));
+    app.on('glove', (glove) => { this.#renderHeader(); v.glove.renderStatus(gloveStatusViewModel(glove)); this.#renderOpeningPlan(); });
+    app.on('calibration', (c) => { v.glove.renderCalibration(calibrationViewModel(c)); this.#renderOpeningPlan(); });
     app.on('profile', (p) => { this.#renderHeader(); v.hand.setHand(p.hand); v.glove.setProfile(p); this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });
     app.on('progress', () => { this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });
     app.on('notice', ({ text }) => v.toast.show(text));
@@ -126,6 +126,7 @@ export class WebApp {
     exercise.on('continueCheck', () => app.continueCheck());
     exercise.on('save', () => app.saveSummary());
     exercise.on('discard', () => app.discardSummary());
+    exercise.on('goTo', (id) => { this.views.tabs.select('glove'); this.views.glove.focusSection(id); });
   }
 
   /** Finger chips redraw the chart; goal and example changes go to the core. */
@@ -156,11 +157,14 @@ export class WebApp {
   }
 
   // ---------------------------------------------------------------- drawing helpers
-  /** Shows how far the glove may open each finger, on the Glove tab and above the Start button. */
+  /** Shows how far the glove may open each finger and the setup checklist (calibration + hand questions). */
   #renderOpeningPlan() {
-    const vm = openingPlanViewModel(this.core.app.openingPlan);
+    const { app } = this.core;
+    const plan = app.openingPlan;
+    const vm = openingPlanViewModel(plan);
     this.views.glove.renderOpeningPlan(vm);
     this.views.exercise.renderOpeningPlan(vm);
+    this.views.exercise.renderSetupChecklist(setupChecklistViewModel({ plan, calibration: app.calibration, demo: app.glove.kind === 'demo' }));
   }
 
   /** Draws the header pills and patient line. */

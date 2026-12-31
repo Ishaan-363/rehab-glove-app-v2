@@ -13,7 +13,7 @@ import { MESSAGES } from './strings.js';
  *
  * Events
  *   'glove'        (glove)          glove switched, connected, or its status changed
- *   'calibration'  ({open, fist})
+ *   'calibration'  ({open, fist, savedAt})
  *   'session'      ({type, session}) type: 'start' | 'update' (new phase or rep) | 'end'
  *   'summary'      (summary | null) a finished session waiting to be saved (null = none)
  *   'profile'      (profile)
@@ -49,8 +49,10 @@ export class AppCore extends EventEmitter {
   get session() { return this.#session; }
   /** The summary of a finished exercise that hasn't been saved or discarded yet. */
   get pendingSummary() { return this.#summary; }
-  /** Which calibration steps (open, fist) are done. */
-  get calibration() { return { ...this.#calibration }; }
+  /** Which calibration steps (open, fist) were done since the glove was picked, and when the glove was last fully calibrated. */
+  get calibration() { return { ...this.#calibration, savedAt: this.repos.settings.calibratedAt }; }
+  /** True when the glove knows this hand's open and fist positions (the demo glove always does). */
+  get isCalibrated() { return this.#glove.kind === 'demo' || !!this.repos.settings.calibratedAt; }
   /** The patient's profile: name, hand and goal. */
   get profile() { return this.repos.profile.get(); }
   /** How far the glove may open each finger next exercise, from the hand questions and the last open-hand check. */
@@ -113,7 +115,9 @@ export class AppCore extends EventEmitter {
   calibrate(which) {
     if (!this.#glove.isConnected) return this.#notice(MESSAGES.connectFirst, 'warn');
     this.#glove.calibrate(which);
-    this.#setCalibration({ ...this.#calibration, [which]: true });
+    const steps = { ...this.#calibration, [which]: true };
+    if (steps.open && steps.fist) this.repos.settings.calibratedAt = new Date().toISOString();   // the glove saves it too
+    this.#setCalibration(steps);
     this.#notice(which === 'open' ? MESSAGES.openRecorded : MESSAGES.fistRecorded);
   }
 
@@ -128,6 +132,7 @@ export class AppCore extends EventEmitter {
     const glove = this.#glove;
     if (!glove.isConnected) return this.#notice(MESSAGES.connectFirst, 'warn');
     if (glove.status.estop) return this.#notice(MESSAGES.estopPressed, 'warn');
+    if (!this.isCalibrated && MODES[modeId]?.gloveHelps) return this.#notice(MESSAGES.calibrateFirst, 'warn');
 
     const plan = this.openingPlan;
     if (plan.stop && MODES[modeId]?.gloveHelps) return this.#notice(MESSAGES.motorsNotAdvised, 'warn');
@@ -220,7 +225,7 @@ export class AppCore extends EventEmitter {
   }
 
   /** Stores the calibration state and tells the screen. */
-  #setCalibration(c) { this.#calibration = c; this.emit('calibration', this.calibration); }
+  #setCalibration(c) { this.#calibration = { open: c.open, fist: c.fist }; this.emit('calibration', this.calibration); }
   /** Stores the pending summary (or null) and tells the screen. */
   #setSummary(s) { this.#summary = s; this.emit('summary', s); }
   /** Sends a short message for the screen to show. */

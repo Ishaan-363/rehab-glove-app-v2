@@ -117,4 +117,8 @@ export class SettingsRepository {
   get showExamples() { return this.#storage.get(STORAGE_KEYS.showExamples, true) !== false; }
   /** Turns the example history on or off and remembers the choice. */
   set showExamples(value) { this.#storage.set(STORAGE_KEYS.showExamples, !!value); }
+  /** When the glove was last fully calibrated on this device (ISO date), or null if never. */
+  get calibratedAt() { return this.#storage.get(STORAGE_KEYS.calibratedAt, null); }
+  /** Remembers when the glove was fully calibrated. */
+  set calibratedAt(iso) { this.#storage.set(STORAGE_KEYS.calibratedAt, iso); }
 }

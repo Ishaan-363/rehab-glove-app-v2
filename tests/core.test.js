@@ -71,6 +71,7 @@ test('AppCore + BleGlove: connects through the transport, sends mode and targets
   // glove sends a reading
   transport.push(BLE_UUID.fingerData, protocol.encodeFingerPacket({ bend: [10, 20, 30, 40, 50], patient: [5, 10, 15, 20, 25], raw: [1, 2, 3, 4, 5] }));
   assert.deepEqual(core.app.glove.reading.bend, [10, 20, 30, 40, 50]);
+  core.app.calibrate('open'); core.app.calibrate('fist');   // a real glove must be calibrated before it moves the fingers
   core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   runCore(core, 1000);
   await new Promise((r) => setTimeout(r, 10));

@@ -225,6 +225,23 @@ pre{background:var(--sunk);border-radius:6px;padding:12px;overflow-x:auto;font-f
 .acct-error{margin:0;color:var(--danger);font-weight:600;font-size:.9rem}
 .acct-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;max-width:62ch}
 
+/* "Before the first exercise" checklist (Exercise tab) */
+.setup-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--assist);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.setup-card h2{margin:0 0 10px}
+.setup-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.setup-steps li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--assist) 10%,var(--surface))}
+.setup-steps li.done{background:var(--sunk)}
+.setup-steps .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--assist);color:#fff}
+.setup-steps li.done .n{background:var(--ok)}
+.setup-steps li{flex-wrap:wrap}
+.setup-steps .txt{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.setup-steps small{color:var(--muted)}
+.setup-steps .btn{flex:none}
+/* Glove tab: calibration panel stands out until it's done; jumped-to panels flash */
+.panel.needed{border-left:4px solid var(--assist)}
+.panel.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--assist)}100%{box-shadow:0 0 0 3px transparent}}
+
 /* hand questions result, and the limit line above Start */
 .plan{margin-top:12px;padding:12px 14px;border-radius:var(--r);border-left:3px solid var(--ok);background:var(--sunk);font-size:14px}
 .plan p{margin:6px 0 0;color:var(--muted)}
