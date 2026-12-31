@@ -31,6 +31,7 @@
       "battery": null,
       "gloveMode": 2,
       "estop": true,
+      "calibrated": false,
       "stallMask": 5
     }
   },

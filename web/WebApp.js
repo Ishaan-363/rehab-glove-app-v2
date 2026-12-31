@@ -46,7 +46,12 @@ export class WebApp {
   /** Redraws the header and Glove tab when the glove, calibration or profile change. */
   #showGloveChanges(app) {
     const v = this.views;
-    app.on('glove', (glove) => { this.#renderHeader(); v.glove.renderStatus(gloveStatusViewModel(glove)); this.#renderOpeningPlan(); });
+    app.on('glove', (glove) => {
+      this.#renderHeader();
+      v.glove.renderStatus(gloveStatusViewModel(glove));
+      v.glove.renderCalibration(calibrationViewModel(app.calibration));   // the glove may report a saved calibration
+      this.#renderOpeningPlan();
+    });
     app.on('calibration', (c) => { v.glove.renderCalibration(calibrationViewModel(c)); this.#renderOpeningPlan(); });
     app.on('profile', (p) => { this.#renderHeader(); v.hand.setHand(p.hand); v.glove.setProfile(p); this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });
     app.on('progress', () => { this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });

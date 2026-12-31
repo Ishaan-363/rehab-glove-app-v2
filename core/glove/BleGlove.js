@@ -37,7 +37,7 @@ export class BleGlove extends GloveSource {
     });
     await connection.subscribe(BLE_UUID.status, (view) => {
       const status = decodeStatusPacket(view);
-      if (status) this.updateStatus({ battery: status.battery, estop: status.estop, stallMask: status.stallMask });
+      if (status) this.updateStatus({ battery: status.battery, estop: status.estop, calibrated: status.calibrated, stallMask: status.stallMask });
     });
     this.#connection = connection;
     this.#startPing();

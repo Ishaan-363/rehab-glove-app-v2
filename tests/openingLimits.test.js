@@ -162,3 +162,19 @@ test('a real glove won\'t move the fingers until it has been calibrated; On my o
   core.app.stopExercise();
   core.app.glove.disconnect?.();
 });
+
+test('a glove that reports a saved calibration (status flag bit 1) counts as calibrated', async () => {
+  const { BLE_UUID } = await import('../core/index.js');
+  const transport = new FakeBleTransport();
+  const core = createRehabCore({ store: new MemoryStore(), bleTransport: transport });
+  core.app.start('ble');
+  await core.app.connectGlove();
+  assert.equal(core.app.isCalibrated, false);
+  const status = new DataView(new ArrayBuffer(4));
+  status.setUint8(0, 255); status.setUint8(1, 0); status.setUint8(2, 0b10); status.setUint8(3, 0);
+  transport.push(BLE_UUID.status, status);
+  assert.equal(core.app.isCalibrated, true);
+  assert.equal(core.app.glove.status.estop, false);
+  assert.match(calibrationViewModel(core.app.calibration).note, /already has a saved calibration/);
+  core.app.glove.disconnect?.();
+});

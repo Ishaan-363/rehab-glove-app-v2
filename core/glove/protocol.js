@@ -35,7 +35,7 @@ export function decodeFingerPacket(view) {
   return { bend, patient, raw };
 }
 
-/** Status packet: [0] battery % (255 unknown), [1] mode, [2] flags (bit0 e-stop), [3] stalled-finger bitmask. */
+/** Status packet: [0] battery % (255 unknown), [1] mode, [2] flags (bit0 e-stop, bit1 calibrated), [3] stalled-finger bitmask. */
 export function decodeStatusPacket(view) {
   if (!view || view.byteLength < STATUS_PACKET_BYTES) return null;
   const battery = view.getUint8(0);
@@ -43,6 +43,7 @@ export function decodeStatusPacket(view) {
     battery: battery === BATTERY_UNKNOWN || battery > 100 ? null : battery,
     gloveMode: view.getUint8(1),
     estop: (view.getUint8(2) & 1) === 1,
+    calibrated: (view.getUint8(2) & 2) === 2,   // the glove has a saved open + fist calibration
     stallMask: view.getUint8(3),
   };
 }
@@ -67,7 +68,7 @@ Finger data    ${BLE_UUID.fingerData}   notify, 20 bytes, ~20 times a second
   [10..19] raw ADC       5 x uint16, little-endian
 Status         ${BLE_UUID.status}   notify, 4 bytes, every 500 ms
   [0] battery % (255 = unknown)  [1] mode 0 idle,1 passive,3 on-my-own
-  [2] flags bit0 = emergency stop pressed   [3] stalled-finger bitmask
+  [2] flags bit0 = emergency stop pressed, bit1 = calibrated   [3] stalled-finger bitmask
 Commands       ${BLE_UUID.command}   write, UTF-8 text
   MODE:I | MODE:P | MODE:A | MODE:R     T:t,i,m,r,p  (targets 0-100)
   STOP   RESET   CAL:OPEN   CAL:FIST   PING (every 500 ms; glove idles after 1.5 s of silence)`;

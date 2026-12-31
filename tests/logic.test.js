@@ -8,7 +8,8 @@ import { fingerIndependence, summarizeSession } from '../core/analytics/SessionS
 import { MemoryStore } from '../core/ports.js';
 import { generateExampleSessions } from '../core/data/exampleSessions.js';
 import { ProfileRepository, SessionRepository, SettingsRepository } from '../core/data/repositories.js';
-import { ExerciseSession } from '../core/domain/ExerciseSession.js';
+import { ExerciseSession, fingersReached } from '../core/domain/ExerciseSession.js';
+import { FINGER_SYNC } from '../core/config.js';
 import { exerciseName, getExercise, openTargets } from '../core/domain/exercises.js';
 import { Commands, decodeFingerPacket, decodeStatusPacket, encodeFingerPacket } from '../core/glove/protocol.js';
 import { SimulatedGlove } from '../core/glove/SimulatedGlove.js';
@@ -43,8 +44,10 @@ test('projection statuses', () => {
 test('protocol packets round-trip', () => {
   const reading = { bend: [10, 20, 30, 40, 50], patient: [5, 15, 25, 35, 45], raw: [1200, 1300, 1400, 1500, 4095] };
   assert.deepEqual(decodeFingerPacket(encodeFingerPacket(reading)), reading);
-  const status = new DataView(new Uint8Array([255, 2, 1, 0b00101]).buffer);
-  assert.deepEqual(decodeStatusPacket(status), { battery: null, gloveMode: 2, estop: true, stallMask: 5 });
+  const status = new DataView(new Uint8Array([255, 1, 1, 0b00101]).buffer);
+  assert.deepEqual(decodeStatusPacket(status), { battery: null, gloveMode: 1, estop: true, calibrated: false, stallMask: 5 });
+  const calibrated = new DataView(new Uint8Array([80, 0, 0b10, 0]).buffer);
+  assert.deepEqual(decodeStatusPacket(calibrated), { battery: 80, gloveMode: 0, estop: false, calibrated: true, stallMask: 0 });
   assert.equal(Commands.targets([10.4, 120, -3, 50, 0]), 'T:10,100,0,50,0');
   assert.equal(decodeFingerPacket(new DataView(new ArrayBuffer(4))), null);
 });
@@ -158,4 +161,50 @@ test('rep targets start relaxed (100) and go down to the open target, then back 
   session.advance(1.2 + 2.4);                        // through closing -> rest
   assert.equal(session.phase, 'rest');
   session.targets.forEach((t) => assert.equal(t, 100));
+});
+
+// ---------------------------------------------------------------- the rep waits for the flex sensors
+
+test('fingersReached: fingers asked to open must be within the tolerance of their target', () => {
+  assert.equal(fingersReached([18, 100, 100, 100, 100], [10, 100, 100, 100, 100], 8), true);
+  assert.equal(fingersReached([19, 100, 100, 100, 100], [10, 100, 100, 100, 100], 8), false);
+  assert.equal(fingersReached([90, 90, 90, 90, 90], [100, 100, 100, 100, 100], 8), true, 'fingers not asked to open never hold it up');
+});
+
+/** Runs one session for `seconds`, feeding a finger that stays at `bend` (or follows the target if bend is null). */
+function runWithFinger(session, seconds, bend) {
+  for (let t = 0; t < seconds - 1e-9; t += 0.1) {
+    session.advance(0.1);
+    const b = bend ?? session.targets.slice();
+    session.recordSample({ bend: b, patient: b });
+  }
+}
+
+test('the opening phase waits while the finger has barely moved, then moves on after the extra wait', () => {
+  const s = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
+  runWithFinger(s, 2.6 + 0.5, [95, 95, 95, 95, 95]);            // finger stuck nearly closed
+  assert.equal(s.phase, 'open', 'still opening after the normal 2.6 s');
+  assert.equal(s.waitingForFingers, true);
+  assert.equal(s.prompt, 'The glove is still opening your hand');
+  assert.deepEqual(s.targets, [15, 10, 10, 10, 15], 'the target waits at the open position');
+  runWithFinger(s, FINGER_SYNC.maxWait, [95, 95, 95, 95, 95]);
+  assert.equal(s.phase, 'hold', 'gives up waiting after maxWait');
+});
+
+test('the hold starts as soon as the finger reaches the target, and lasts its full time', () => {
+  const s = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
+  runWithFinger(s, 2.6 + 1.0, [60, 60, 60, 60, 60]);            // slow finger: not there yet
+  assert.equal(s.phase, 'open');
+  runWithFinger(s, 0.2, [12, 12, 12, 12, 12]);                  // now it gets there
+  assert.equal(s.phase, 'hold');
+  runWithFinger(s, 1.0, [12, 12, 12, 12, 12]);
+  assert.equal(s.phase, 'hold', 'hold time counts from arrival, not from when the timer ran out');
+  runWithFinger(s, 0.3, [12, 12, 12, 12, 12]);
+  assert.equal(s.phase, 'close');
+});
+
+test('a finger that keeps up with the glove never makes the rep wait', () => {
+  const s = new ExerciseSession({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
+  runWithFinger(s, 2.7, null);
+  assert.equal(s.phase, 'hold');
 });

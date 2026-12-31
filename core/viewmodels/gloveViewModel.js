@@ -36,11 +36,12 @@ export function gloveStatusViewModel(glove) {
 }
 
 /** Which calibration steps are done, and the note under them. Once saved, the glove keeps its calibration. */
-export function calibrationViewModel({ open, fist, savedAt }) {
-  const note = savedAt
-    ? `Calibrated ${shortDateText(savedAt)}. The glove keeps this, so only redo it if a sensor moves.`
-    : 'Not calibrated yet. Do this before the first exercise.';
-  return { open: open || !!savedAt, fist: fist || !!savedAt, note, needed: !savedAt };
+export function calibrationViewModel({ open, fist, savedAt, onGlove = false }) {
+  const done = !!savedAt || onGlove;
+  let note = 'Not calibrated yet. Do this before the first exercise.';
+  if (savedAt) note = `Calibrated ${shortDateText(savedAt)}. The glove keeps this, so only redo it if a sensor moves.`;
+  else if (onGlove) note = 'The glove already has a saved calibration. Only redo it if a sensor moves.';
+  return { open: open || done, fist: fist || done, note, needed: !done };
 }
 
 /** Live sensor table rows. */
@@ -85,7 +86,7 @@ function planWarning(plan) {
  * Each step: { id ('calibrate'|'questions'), title, detail, done, action (button text) }
  */
 export function setupChecklistViewModel({ plan, calibration, demo }) {
-  const calibrated = demo || !!calibration.savedAt;
+  const calibrated = demo || !!calibration.savedAt || !!calibration.onGlove;
   const steps = [
     {
       id: 'calibrate', title: 'Calibrate the glove', done: calibrated, action: 'Calibrate now',
@@ -104,6 +105,6 @@ export function setupChecklistViewModel({ plan, calibration, demo }) {
 /** One line about calibration for the checklist. */
 function calibrationDetail(calibrated, demo, savedAt) {
   if (demo) return 'Not needed for the demo glove.';
-  if (calibrated) return `Done ${shortDateText(savedAt)}.`;
+  if (calibrated) return savedAt ? `Done ${shortDateText(savedAt)}.` : 'Done. The glove has a saved calibration.';
   return 'Needed before the glove can move the fingers. It tells the glove what open and closed mean for this hand.';
 }
