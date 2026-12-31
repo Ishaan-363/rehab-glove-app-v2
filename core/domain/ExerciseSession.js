@@ -1,4 +1,4 @@
-import { FINGER_COUNT, MODES, PHASES } from '../config.js';
+import { FINGER_COUNT, FINGER_SYNC, MODES, PHASES } from '../config.js';
 import { EventEmitter } from '../events.js';
 import { zeros } from '../util.js';
 import { getExercise, openTargets, totalReps } from './exercises.js';
@@ -10,6 +10,11 @@ const PHASE_PROMPTS = {
   rest: () => 'Rest',
 };
 
+/** True when every finger that's asked to open (target below 100) is within `tolerance` of its target bend. */
+export function fingersReached(bend, targets, tolerance) {
+  return targets.every((target, i) => target >= 100 || bend[i] <= target + tolerance);
+}
+
 /** A fresh record of one rep's extremes: lowest bend (most open), lowest own bend, highest bend. */
 const emptyRep = () => ({ lowestBend: zeros(FINGER_COUNT).fill(100), lowestOwn: zeros(FINGER_COUNT).fill(100), highestBend: zeros(FINGER_COUNT) });
 
@@ -20,12 +25,16 @@ const emptyRep = () => ({ lowestBend: zeros(FINGER_COUNT).fill(100), lowestOwn: 
  * bend (so finger-by-finger can tell how much the other fingers moved). After the last rep it runs
  * the open-hand check (motors off), whose result is the recovery measurement.
  *
+ * The opening phase waits for the flex sensors: it only ends once the fingers reach their target
+ * (or after FINGER_SYNC.maxWait extra seconds), so the hold starts when the hand is really open.
+ *
  * Events: 'phase' (session), 'rep' (session), 'check' (session: the open-hand check began),
  *         'complete' (session)
  */
 export class ExerciseSession extends EventEmitter {
   #rep = emptyRep();
   #check = null;
+  #lastBend = null;   // latest bend reading, used to wait for the fingers at the end of the opening phase
 
   /** Sets up one run of an exercise: its mode, total reps, and empty records. */
   constructor({ exerciseId, modeId, repsPerSet, openingLimits = null, phases = PHASES, now = () => new Date() }) {
@@ -61,6 +70,8 @@ export class ExerciseSession extends EventEmitter {
   get phase() { return this.#check ? this.#check.phase : this.phases[this.phaseIndex].name; }
   /** Length of the current phase in seconds. */
   get phaseDuration() { return this.#check ? this.#check.phaseDuration : this.phases[this.phaseIndex].duration; }
+  /** True while the opening phase has run its normal time and is waiting for the fingers to get there. */
+  get waitingForFingers() { return !this.#check && this.phase === 'open' && this.phaseTime >= this.phaseDuration; }
   /** How far through the current phase, from 0 to 1. */
   get phaseProgress() { return this.#check ? this.#check.phaseProgress : Math.min(1, this.phaseTime / this.phaseDuration); }
   /** The rep number to show (starts at 1, never past the total). */
@@ -70,6 +81,7 @@ export class ExerciseSession extends EventEmitter {
   get prompt() {
     if (this.#check) return this.#check.prompt;
     if (this.phase !== 'open') return PHASE_PROMPTS[this.phase]();
+    if (this.waitingForFingers) return this.mode.id === 'passive' ? 'The glove is still opening your hand' : 'Keep going, open a little more';
     return this.mode.id === 'passive' ? 'Relax. The glove will open your hand' : this.exercise.openPrompt(this.focus);
   }
 
@@ -87,7 +99,9 @@ export class ExerciseSession extends EventEmitter {
     this.elapsed += dt;
 
     while (this.phaseTime >= this.phaseDuration) {
-      this.phaseTime -= this.phaseDuration;
+      if (this.#fingersNotThereYet()) break;             // keep the target where it is and wait
+      const overflow = this.phaseTime - this.phaseDuration;
+      this.phaseTime = this.phase === 'open' ? Math.min(overflow, dt) : overflow;   // the hold starts on arrival
       this.phaseIndex += 1;
       if (this.phaseIndex >= this.phases.length) {
         this.phaseIndex = 0;
@@ -103,6 +117,7 @@ export class ExerciseSession extends EventEmitter {
   recordSample({ bend, patient }) {
     if (this.finished) return;
     if (this.#check) return this.#check.recordSample({ bend });
+    this.#lastBend = bend;
     const rep = this.#rep;
     for (let i = 0; i < FINGER_COUNT; i++) {
       rep.lowestBend[i] = Math.min(rep.lowestBend[i], bend[i]);
@@ -123,6 +138,14 @@ export class ExerciseSession extends EventEmitter {
     if (this.finished) return;
     this.stoppedEarly = true;
     this.#finish();
+  }
+
+  /** Opening phase only: true while the fingers haven't reached their target and the extra wait isn't used up. */
+  #fingersNotThereYet() {
+    if (this.phase !== 'open' || !this.#lastBend) return false;
+    if (this.phaseTime - this.phaseDuration >= FINGER_SYNC.maxWait) return false;      // move on anyway
+    const goals = openTargets(this.exercise, this.focus, this.openingLimits);
+    return !fingersReached(this.#lastBend, goals, FINGER_SYNC.tolerance);
   }
 
   /** Target bend for each finger at this moment of the rep: from 100 (relaxed) down to the open target and back. */

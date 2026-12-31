@@ -49,10 +49,17 @@ export class AppCore extends EventEmitter {
   get session() { return this.#session; }
   /** The summary of a finished exercise that hasn't been saved or discarded yet. */
   get pendingSummary() { return this.#summary; }
-  /** Which calibration steps (open, fist) were done since the glove was picked, and when the glove was last fully calibrated. */
-  get calibration() { return { ...this.#calibration, savedAt: this.repos.settings.calibratedAt }; }
+  /**
+   * Calibration state: which steps (open, fist) were done since the glove was picked, when it was last
+   * fully calibrated on this device (savedAt), and whether the glove reports a saved calibration (onGlove).
+   */
+  get calibration() {
+    return { ...this.#calibration, savedAt: this.repos.settings.calibratedAt, onGlove: !!this.#glove.status.calibrated };
+  }
   /** True when the glove knows this hand's open and fist positions (the demo glove always does). */
-  get isCalibrated() { return this.#glove.kind === 'demo' || !!this.repos.settings.calibratedAt; }
+  get isCalibrated() {
+    return this.#glove.kind === 'demo' || !!this.repos.settings.calibratedAt || !!this.#glove.status.calibrated;
+  }
   /** The patient's profile: name, hand and goal. */
   get profile() { return this.repos.profile.get(); }
   /** How far the glove may open each finger next exercise, from the hand questions and the last open-hand check. */

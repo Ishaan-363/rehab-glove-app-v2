@@ -186,3 +186,8 @@ tab shows a "Before the first exercise" card (`setupChecklistViewModel`) whose b
 right panel on the Glove tab. The date of the last full calibration is remembered on the device
 (`SettingsRepository.calibratedAt`; the glove itself also keeps its calibration). A real glove won't
 start Passive mode until it has been calibrated; the demo glove doesn't need calibrating.
+
+**Reps wait for the flex sensors.** The opening phase of each rep doesn't end on its timer alone: it
+waits until the worked fingers are within `FINGER_SYNC.tolerance` (8 %) of their target, for at most
+`FINGER_SYNC.maxWait` (5 s) extra, then the hold starts. So the glove never switches from opening to
+letting go while the finger has barely moved, and the hold time counts from when the hand is really open.

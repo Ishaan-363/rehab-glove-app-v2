@@ -95,7 +95,8 @@ test('session: finishes after the check, with the opening saved', () => {
   for (let i = 0; i < 400 && !session.finished; i++) {
     if (session.check?.waiting) session.continueCheck();
     session.advance(0.1);
-    session.recordSample({ bend: [30, 30, 30, 30, 30], patient: [30, 30, 30, 30, 30] });
+    const bend = session.check ? [30, 30, 30, 30, 30] : session.targets.slice();   // the finger follows the glove, then the check
+    session.recordSample({ bend, patient: bend });
   }
   assert.equal(session.finished, true);
   assert.equal(session.stoppedEarly, false);
@@ -112,7 +113,8 @@ test('session: stopping before the check gives no opening; stopping during it ke
   for (let i = 0; i < 6.1 / 0.1 + 8.5 / 0.1; i++) {        // reps + one full try
     if (late.check?.waiting) late.continueCheck();
     late.advance(0.1);
-    late.recordSample({ bend: [40, 40, 40, 40, 40], patient: [40, 40, 40, 40, 40] });
+    const bend = late.check ? [40, 40, 40, 40, 40] : late.targets.slice();
+    late.recordSample({ bend, patient: bend });
   }
   late.stop();
   assert.deepEqual(late.handOpening, [60, 60, 60, 60, 60]);

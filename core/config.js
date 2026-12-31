@@ -30,6 +30,16 @@ export const PHASES = Object.freeze([
 ]);
 
 /**
+ * Keeps each rep in step with the flex sensors: the opening phase doesn't end until the worked
+ * fingers have actually reached their target, so the glove doesn't switch from opening to letting
+ * go while the finger has barely moved. It waits at most maxWait extra seconds, then moves on.
+ */
+export const FINGER_SYNC = Object.freeze({
+  tolerance: 8,   // % bend: a finger this close to its target counts as there
+  maxWait: 5,     // s: longest the opening phase waits for the fingers after its normal 2.6 s
+});
+
+/**
  * Open-hand check, run after the last rep of every exercise with the motors off.
  * Each try: make a loose fist, then open as wide as possible. The widest opening of the
  * tries is the day's recovery measurement.

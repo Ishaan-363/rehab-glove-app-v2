@@ -20,7 +20,7 @@ export class GloveSource extends EventEmitter {
     super();
     this.kind = kind;
     this.reading = { bend: zeros(FINGER_COUNT), patient: zeros(FINGER_COUNT), raw: zeros(FINGER_COUNT) };
-    this.status = { connected: false, battery: null, estop: false, stallMask: 0 };
+    this.status = { connected: false, battery: null, estop: false, calibrated: false, stallMask: 0 };
   }
 
   /** True while the glove is connected. */
