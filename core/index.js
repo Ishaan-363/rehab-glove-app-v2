@@ -42,7 +42,7 @@ export * from './viewmodels/format.js';
 export { setupViewModel, runningViewModel, summaryViewModel } from './viewmodels/exerciseViewModel.js';
 export { liveFingersViewModel } from './viewmodels/liveViewModel.js';
 export { progressViewModel, projectionMessage, rangeChartModel, fingerLabel } from './viewmodels/progressViewModel.js';
-export { headerViewModel, gloveStatusViewModel, calibrationViewModel, readingsViewModel, openingPlanViewModel } from './viewmodels/gloveViewModel.js';
+export { headerViewModel, gloveStatusViewModel, calibrationViewModel, readingsViewModel, openingPlanViewModel, setupChecklistViewModel } from './viewmodels/gloveViewModel.js';
 export { accountViewModel, loginViewModel, validateCredentials } from './viewmodels/accountViewModel.js';
 
 // one-call setup for a platform

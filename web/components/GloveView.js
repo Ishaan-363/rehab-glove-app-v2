@@ -12,7 +12,7 @@ export class GloveView extends View {
     this.el = elements({
       connect: 'connectBtn', help: 'bleHelp', status: 'kvStatus', battery: 'kvBatt', estop: 'kvEstop', stall: 'kvStall', reset: 'resetBtn',
       calOpenRow: 'cal1', calFistRow: 'cal2', calOpen: 'calOpen', calFist: 'calFist', calNote: 'calNote',
-      raw: 'rawTable', name: 'pName', protocol: 'protoPre', questions: 'hqFields', plan: 'hqResult',
+      raw: 'rawTable', name: 'pName', protocol: 'protoPre', questions: 'hqFields', plan: 'hqResult', calPanel: 'calPanel', hqPanel: 'hqPanel',
     });
     this.#buildQuestions();
     this.el.protocol.textContent = protocol.describeProtocol();
@@ -68,8 +68,18 @@ export class GloveView extends View {
     if (vm.source === 'demo') this.hideHelp();
   }
 
+  /** Scrolls to the calibration panel or the hand questions and briefly highlights it. */
+  focusSection(id) {
+    const panel = id === 'calibrate' ? this.el.calPanel : this.el.hqPanel;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel.classList.remove('flash');
+    void panel.offsetWidth;                      // restart the highlight if it's tapped twice
+    panel.classList.add('flash');
+  }
+
   /** @param vm calibrationViewModel() */
   renderCalibration(vm) {
+    this.el.calPanel.classList.toggle('needed', vm.needed);
     this.el.calOpenRow.classList.toggle('done', vm.open);
     this.el.calFistRow.classList.toggle('done', vm.fist);
     this.el.calNote.textContent = vm.note;

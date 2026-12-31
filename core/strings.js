@@ -11,6 +11,7 @@ export const MESSAGES = Object.freeze({
   noGloveSelected: 'No glove selected.',
   couldNotConnect: (reason) => `Could not connect: ${reason}`,
   openRecorded: 'Open hand recorded.',
+  calibrateFirst: 'Calibrate the glove first (Glove tab), so it knows what open and closed mean for this hand.',
   fistRecorded: 'Fist recorded.',
   flagsCleared: 'Flags cleared.',
   sessionSaved: 'Saved. See it on the Progress tab.',

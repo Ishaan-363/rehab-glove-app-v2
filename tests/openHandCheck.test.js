@@ -154,6 +154,7 @@ test('real glove: the motors are switched off (MODE:R) for the check, and no tar
   core.app.start('ble');
   await core.app.connectGlove();
   transport.push(BLE_UUID.fingerData, protocol.encodeFingerPacket({ bend: [10, 20, 30, 40, 50], patient: [5, 10, 15, 20, 25], raw: [1, 2, 3, 4, 5] }));
+  core.app.calibrate('open'); core.app.calibrate('fist');
   core.app.startExercise({ exerciseId: 'open', modeId: 'passive', repsPerSet: 3 });
   let t = 0;
   while (!core.app.session.check) core.app.tick((t += 50));

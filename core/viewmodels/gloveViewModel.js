@@ -1,5 +1,5 @@
 import { FINGERS, OPENING_LIMIT } from '../config.js';
-import { DASH } from './format.js';
+import { DASH, shortDateText } from './format.js';
 
 /** '87%', or '–' when the battery level is unknown. */
 const batteryText = (b) => (b == null ? DASH : `${b}%`);
@@ -35,9 +35,12 @@ export function gloveStatusViewModel(glove) {
   };
 }
 
-/** Which calibration steps are done, and the note under them. */
-export function calibrationViewModel({ open, fist }) {
-  return { open, fist, note: open && fist ? 'Open and fist recorded. The glove keeps this calibration.' : 'Not recorded since the app opened. The glove keeps its last calibration.' };
+/** Which calibration steps are done, and the note under them. Once saved, the glove keeps its calibration. */
+export function calibrationViewModel({ open, fist, savedAt }) {
+  const note = savedAt
+    ? `Calibrated ${shortDateText(savedAt)}. The glove keeps this, so only redo it if a sensor moves.`
+    : 'Not calibrated yet. Do this before the first exercise.';
+  return { open: open || !!savedAt, fist: fist || !!savedAt, note, needed: !savedAt };
 }
 
 /** Live sensor table rows. */
@@ -75,4 +78,32 @@ function planWarning(plan) {
   if (plan.stop) return 'Don\u2019t use the glove\u2019s motors yet: the fingers can\u2019t be opened or opening them hurts. See a therapist first.';
   if (plan.needsOk) return 'The stroke was less than 3 months ago, so get a doctor\u2019s or therapist\u2019s OK before using the glove.';
   return null;
+}
+
+/**
+ * The "Before the first exercise" checklist on the Exercise tab. Shown until every step is done.
+ * Each step: { id ('calibrate'|'questions'), title, detail, done, action (button text) }
+ */
+export function setupChecklistViewModel({ plan, calibration, demo }) {
+  const calibrated = demo || !!calibration.savedAt;
+  const steps = [
+    {
+      id: 'calibrate', title: 'Calibrate the glove', done: calibrated, action: 'Calibrate now',
+      detail: calibrationDetail(calibrated, demo, calibration.savedAt),
+    },
+    {
+      id: 'questions', title: 'Answer the hand questions', done: plan.complete, action: 'Answer now',
+      detail: plan.complete
+        ? `Starting level ${plan.level}.`
+        : `Sets how far the glove opens the fingers. Until then it opens them only to ${OPENING_LIMIT.levels[plan.level]}%.`,
+    },
+  ];
+  return { visible: steps.some((s) => !s.done), steps };
+}
+
+/** One line about calibration for the checklist. */
+function calibrationDetail(calibrated, demo, savedAt) {
+  if (demo) return 'Not needed for the demo glove.';
+  if (calibrated) return `Done ${shortDateText(savedAt)}.`;
+  return 'Needed before the glove can move the fingers. It tells the glove what open and closed mean for this hand.';
 }

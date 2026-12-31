@@ -82,6 +82,7 @@ export const STORAGE_KEYS = Object.freeze({
   sessions: 'rg_sessions',
   profile: 'rg_profile',
   showExamples: 'rg_showEx',
+  calibratedAt: 'rg_calibratedAt',
 });
 
 export const DEFAULT_PROFILE = Object.freeze({ name: 'Demo patient', hand: 'right', goal: PROJECTION.defaultGoal, answers: null });

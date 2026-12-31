@@ -180,3 +180,9 @@ starting level and never above 90 %. `openTargets()` turns a limit into a bend t
 Calibration is separate: do it once and keep it, so recovery numbers stay comparable. The opening
 limits, not calibration, control how far the glove opens. The levels are this project's own cautious
 design, not a medical standard.
+
+**Setup checklist.** Until the glove is calibrated and the hand questions are answered, the Exercise
+tab shows a "Before the first exercise" card (`setupChecklistViewModel`) whose buttons jump to the
+right panel on the Glove tab. The date of the last full calibration is remembered on the device
+(`SettingsRepository.calibratedAt`; the glove itself also keeps its calibration). A real glove won't
+start Passive mode until it has been calibrated; the demo glove doesn't need calibrating.

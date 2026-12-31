@@ -6,7 +6,8 @@ const clampReps = (n) => Math.max(REPS.min, Math.min(REPS.max, n));
 
 /**
  * Exercise panel: setup form, running screen, summary. Draws the exercise view models.
- * Events: 'continueCheck', 'start' ({exerciseId, modeId, repsPerSet}), 'stop', 'save', 'discard'
+ * Events: 'continueCheck', 'start' ({exerciseId, modeId, repsPerSet}), 'stop', 'save', 'discard',
+ *         'goTo' ('calibrate'|'questions': a checklist button was tapped)
  */
 export class ExerciseView extends View {
   #reps = REPS.default;
@@ -21,7 +22,7 @@ export class ExerciseView extends View {
       runLabel: 'runLabel', prompt: 'prompt', phaseFill: 'phaseFill', runTime: 'runTime', runMode: 'runMode', runReps: 'runReps', stop: 'stopBtn',
       continueCheck: 'checkContinueBtn',
       sumTitle: 'sumTitle', sumReps: 'sumReps', sumTime: 'sumTime', sumAvg: 'sumAvg', sumTable: 'sumTable', sumNote: 'sumInd',
-      save: 'saveBtn', discard: 'discardBtn', limitNote: 'limitNote',
+      save: 'saveBtn', discard: 'discardBtn', limitNote: 'limitNote', setupCard: 'setupCard', setupSteps: 'setupSteps',
     });
     this.modeInputs = [...document.querySelectorAll('input[name="mode"]')];
     this.#listenToSetupForm();
@@ -46,6 +47,10 @@ export class ExerciseView extends View {
     this.el.continueCheck.addEventListener('click', () => this.emit('continueCheck'));
     this.el.save.addEventListener('click', () => this.emit('save'));
     this.el.discard.addEventListener('click', () => this.emit('discard'));
+    this.el.setupSteps.addEventListener('click', (e) => {
+      const button = e.target.closest('button[data-goto]');
+      if (button) this.emit('goTo', button.dataset.goto);
+    });
   }
 
   /** The exercise, mode and reps currently chosen in the form. */
@@ -76,6 +81,16 @@ export class ExerciseView extends View {
   renderOpeningPlan(vm) {
     this.el.limitNote.textContent = `${vm.warning ? `${vm.warning} ` : ''}${vm.limitsText}. Change it with the hand questions on the Glove tab.`;
     this.el.limitNote.classList.toggle('limit-warn', vm.tone !== 'ok');
+  }
+
+  /** @param vm setupChecklistViewModel(): the setup steps, each with a tick or a button; hidden once all are done. */
+  renderSetupChecklist(vm) {
+    this.el.setupCard.hidden = !vm.visible;
+    this.el.setupSteps.innerHTML = vm.steps.map((s, i) => `<li class="${s.done ? 'done' : ''}">`
+      + `<span class="n">${s.done ? '\u2713' : i + 1}</span>`
+      + `<span class="txt"><b>${escapeHtml(s.title)}</b><small>${escapeHtml(s.detail)}</small></span>`
+      + (s.done ? '' : `<button class="btn primary" data-goto="${s.id}">${escapeHtml(s.action)}</button>`)
+      + '</li>').join('');
   }
 
   /** Shows one pane: 'idle', 'run' or 'summary'. */
