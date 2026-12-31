@@ -28,11 +28,12 @@ export class ExerciseSession extends EventEmitter {
   #check = null;
 
   /** Sets up one run of an exercise: its mode, total reps, and empty records. */
-  constructor({ exerciseId, modeId, repsPerSet, phases = PHASES, now = () => new Date() }) {
+  constructor({ exerciseId, modeId, repsPerSet, openingLimits = null, phases = PHASES, now = () => new Date() }) {
     super();
     this.exercise = getExercise(exerciseId);
     this.mode = MODES[this.exercise.fixedMode ?? modeId] ?? MODES.passive;   // older 'assist' sessions run as Passive
     this.repsPerSet = repsPerSet;
+    this.openingLimits = openingLimits;   // opening % per finger the glove may reach (null = no extra limit)
     this.totalReps = totalReps(this.exercise, repsPerSet);
     this.phases = phases;
     this.startedAt = now();
@@ -128,7 +129,7 @@ export class ExerciseSession extends EventEmitter {
   #targetsNow() {
     const eased = 0.5 - 0.5 * Math.cos(Math.PI * this.phaseProgress);
     const openness = { open: eased, hold: 1, close: 1 - eased, rest: 0 }[this.phase];
-    return openTargets(this.exercise, this.focus).map((goal) => 100 - (100 - goal) * openness);
+    return openTargets(this.exercise, this.focus, this.openingLimits).map((goal) => 100 - (100 - goal) * openness);
   }
 
   /** Saves the finished rep's extremes, moves on to the next finger if needed, and ends the run after the last rep. */

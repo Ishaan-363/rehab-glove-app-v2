@@ -25,6 +25,7 @@ export * as protocol from './glove/protocol.js';
 export { EXERCISES, exerciseName, getExercise, openTargets } from './domain/exercises.js';
 export { ExerciseSession } from './domain/ExerciseSession.js';
 export { OpenHandCheck } from './domain/OpenHandCheck.js';
+export { HAND_QUESTIONS, openingPlan, startingLevel, fingerLimits } from './domain/openingLimits.js';
 export { summarizeSession } from './analytics/SessionSummarizer.js';
 export { RecoveryCurve, projectToGoal } from './analytics/RecoveryModel.js';
 export { ProgressService, recoveryValue } from './analytics/ProgressService.js';
@@ -41,7 +42,7 @@ export * from './viewmodels/format.js';
 export { setupViewModel, runningViewModel, summaryViewModel } from './viewmodels/exerciseViewModel.js';
 export { liveFingersViewModel } from './viewmodels/liveViewModel.js';
 export { progressViewModel, projectionMessage, rangeChartModel, fingerLabel } from './viewmodels/progressViewModel.js';
-export { headerViewModel, gloveStatusViewModel, calibrationViewModel, readingsViewModel } from './viewmodels/gloveViewModel.js';
+export { headerViewModel, gloveStatusViewModel, calibrationViewModel, readingsViewModel, openingPlanViewModel } from './viewmodels/gloveViewModel.js';
 export { accountViewModel, loginViewModel, validateCredentials } from './viewmodels/accountViewModel.js';
 
 // one-call setup for a platform

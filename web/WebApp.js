@@ -1,5 +1,5 @@
 import {
-  TIMING, accountViewModel, loginViewModel, calibrationViewModel, gloveStatusViewModel, headerViewModel, liveFingersViewModel,
+  TIMING, accountViewModel, loginViewModel, calibrationViewModel, gloveStatusViewModel, headerViewModel, liveFingersViewModel, openingPlanViewModel,
   progressViewModel, readingsViewModel, runningViewModel, summaryViewModel,
 } from '../core/index.js';
 
@@ -48,8 +48,8 @@ export class WebApp {
     const v = this.views;
     app.on('glove', (glove) => { this.#renderHeader(); v.glove.renderStatus(gloveStatusViewModel(glove)); });
     app.on('calibration', (c) => v.glove.renderCalibration(calibrationViewModel(c)));
-    app.on('profile', (p) => { this.#renderHeader(); v.hand.setHand(p.hand); v.glove.setProfile(p); this.#renderProgressIfVisible(); });
-    app.on('progress', () => this.#renderProgressIfVisible());
+    app.on('profile', (p) => { this.#renderHeader(); v.hand.setHand(p.hand); v.glove.setProfile(p); this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });
+    app.on('progress', () => { this.#renderOpeningPlan(); this.#renderProgressIfVisible(); });
     app.on('notice', ({ text }) => v.toast.show(text));
     app.on('bluetoothHelp', () => v.glove.showBluetoothHelp());
   }
@@ -60,6 +60,7 @@ export class WebApp {
     app.on('session', ({ type, session }) => {
       if (type === 'start') exercise.showRunning(runningViewModel(session));
       else if (type === 'update') exercise.updateRunning(runningViewModel(session));
+      else if (type === 'end') exercise.showIdle();   // the summary (if any) replaces this right after
     });
     app.on('summary', (summary) => (summary ? exercise.showSummary(summaryViewModel(summary)) : exercise.showIdle()));
   }
@@ -155,6 +156,13 @@ export class WebApp {
   }
 
   // ---------------------------------------------------------------- drawing helpers
+  /** Shows how far the glove may open each finger, on the Glove tab and above the Start button. */
+  #renderOpeningPlan() {
+    const vm = openingPlanViewModel(this.core.app.openingPlan);
+    this.views.glove.renderOpeningPlan(vm);
+    this.views.exercise.renderOpeningPlan(vm);
+  }
+
   /** Draws the header pills and patient line. */
   #renderHeader() {
     const { app } = this.core;

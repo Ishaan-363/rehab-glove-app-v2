@@ -155,3 +155,28 @@ bent than its target.
 | `core/viewmodels/liveViewModel.js` | Live bars show opening % (100 - bend) |
 | `core/glove/SimulatedGlove.js` | Demo patient whose hand rests closed and opens part of the way |
 | `supabase/upgrade-2026-12.sql` | Allows the new exercise names and adds `hand_opening` to an existing database |
+| `supabase/upgrade-2027-01.sql` | Adds `hand_answers` (the hand questions) to an existing database |
+
+## How far the glove opens: hand questions and opening limits
+
+Four questions on the Glove tab (`HAND_QUESTIONS` in `core/domain/openingLimits.js`) pick a starting
+level; the most cautious answer wins. Until they are answered the app uses level 1.
+
+| Answer | Points to |
+|---|---|
+| Opens all the way / halfway / a little / not at all | Level 4 / 3 / 2 / 1 |
+| Some tightness | no higher than level 3 |
+| Very tight, or hurts a little | no higher than level 2 |
+| Stroke more than a year ago | one level lower |
+| Fingers can't be opened, or opening hurts | motors off: Passive mode is blocked, On my own still works |
+| Stroke less than 3 months ago | warning: get a doctor's or therapist's OK |
+
+Levels 1–4 open the fingers to 40 / 60 / 75 / 90 % (`OPENING_LIMIT` in `core/config.js`). After that
+each finger's limit is its own opening in the last saved open-hand check + 10, never below the
+starting level and never above 90 %. `openTargets()` turns a limit into a bend target
+(bend = 100 - limit, and never below `SAFETY.minBendPercent`). The answers are saved in the profile
+(`hand_answers` column; run `supabase/upgrade-2027-01.sql` on an existing database).
+
+Calibration is separate: do it once and keep it, so recovery numbers stay comparable. The opening
+limits, not calibration, control how far the glove opens. The levels are this project's own cautious
+design, not a medical standard.

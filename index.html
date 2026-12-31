@@ -120,6 +120,7 @@
             <span class="hint" id="repNote"></span>
           </div>
         </div>
+        <p class="hint limit-note" id="limitNote"></p>
         <button class="btn primary big" id="startBtn">Start exercise</button>
       </div>
 
@@ -210,12 +211,12 @@
 
     <div class="panel">
       <h2>Calibrate</h2>
-      <p class="hint">Do this at the start of each session so fully open and a comfortable fist are set for this person. Use the same positions every time so recovery numbers can be compared.</p>
+      <p class="hint">Do this once when the glove is first fitted, and again only if a sensor moves. The glove remembers it. Recalibrating changes what 0% and 100% mean, so recovery numbers before and after can't be compared.</p>
       <ol class="steps">
         <li id="cal1"><span class="n">1</span><span>Gently hold the fingers fully open (help them if needed, never force)</span><button class="btn ghost" id="calOpen">Record</button></li>
         <li id="cal2"><span class="n">2</span><span>Make a gentle, comfortable fist</span><button class="btn ghost" id="calFist">Record</button></li>
       </ol>
-      <p class="hint" id="calNote">Not calibrated this session.</p>
+      <p class="hint" id="calNote">Not recorded since the app opened. The glove keeps its last calibration.</p>
     </div>
 
     <div class="panel">
@@ -233,6 +234,13 @@
         </div>
       </div>
       <p class="hint">Saved on this device, and in your account when you are signed in.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Hand questions</h2>
+      <p class="hint">Four quick questions set how far the glove opens the fingers at first. The most cautious answer wins. After that, each finger may open 10 points further than it did on its own in the last open-hand check, up to 90%.</p>
+      <div id="hqFields"></div>
+      <div class="plan" id="hqResult"></div>
     </div>
   </div>
   <div class="panel">

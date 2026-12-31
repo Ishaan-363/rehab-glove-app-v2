@@ -225,6 +225,14 @@ pre{background:var(--sunk);border-radius:6px;padding:12px;overflow-x:auto;font-f
 .acct-error{margin:0;color:var(--danger);font-weight:600;font-size:.9rem}
 .acct-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;max-width:62ch}
 
+/* hand questions result, and the limit line above Start */
+.plan{margin-top:12px;padding:12px 14px;border-radius:var(--r);border-left:3px solid var(--ok);background:var(--sunk);font-size:14px}
+.plan p{margin:6px 0 0;color:var(--muted)}
+.plan-warn{border-left-color:var(--assist);background:color-mix(in srgb,var(--assist) 12%,var(--surface))}
+.plan-bad{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.limit-note{margin:4px 0 12px}
+.limit-warn{color:var(--ink)}
+
 /* ================================================================ 8. Learn page */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}

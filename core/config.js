@@ -49,6 +49,17 @@ export const SAFETY = Object.freeze({
   minBendPercent: 5, // the glove never pulls a finger straighter than this (protects against over-straightening)
 });
 
+/**
+ * How far the glove may open the fingers, as opening % (100 = fully open). The hand questions pick a
+ * starting level; after that each finger's limit follows its own last open-hand check.
+ */
+export const OPENING_LIMIT = Object.freeze({
+  levels: Object.freeze({ 1: 40, 2: 60, 3: 75, 4: 90 }),   // starting level -> opening %
+  step: 10,       // each finger may open this much further than it did on its own in the last check
+  max: 90,        // never more than this (the glove also keeps SAFETY.minBendPercent)
+  unanswered: 1,  // level used until the hand questions are answered
+});
+
 export const TIMING = Object.freeze({
   tickMs: 50, // app loop
   pingMs: 500, // keep-alive to the glove's watchdog
@@ -73,4 +84,4 @@ export const STORAGE_KEYS = Object.freeze({
   showExamples: 'rg_showEx',
 });
 
-export const DEFAULT_PROFILE = Object.freeze({ name: 'Demo patient', hand: 'right', goal: PROJECTION.defaultGoal });
+export const DEFAULT_PROFILE = Object.freeze({ name: 'Demo patient', hand: 'right', goal: PROJECTION.defaultGoal, answers: null });

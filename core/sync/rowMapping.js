@@ -43,10 +43,14 @@ export function rowToSession(row) {
 
 /** Profile to a database row for this user. */
 export function profileToRow(profile, userId) {
-  return { user_id: userId, display_name: profile.name, hand: profile.hand, goal: profile.goal, updated_at: new Date().toISOString() };
+  const row = { user_id: userId, display_name: profile.name, hand: profile.hand, goal: profile.goal, updated_at: new Date().toISOString() };
+  if (profile.answers) row.hand_answers = profile.answers;   // only sent once answered (needs supabase/upgrade-2027-01.sql)
+  return row;
 }
 
-/** Database row back to a profile. */
+/** Database row back to a profile. Answers are left out if the database has no hand_answers column yet. */
 export function rowToProfile(row) {
-  return { name: row.display_name ?? '', hand: row.hand, goal: row.goal };
+  const profile = { name: row.display_name ?? '', hand: row.hand, goal: row.goal };
+  if ('hand_answers' in row) profile.answers = row.hand_answers;
+  return profile;
 }
